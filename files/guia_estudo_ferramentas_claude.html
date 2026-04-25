@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia de Estudos — Uso de Ferramentas com Claude</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#080c14;--surface:#0e1420;--surface2:#141c2e;--surface3:#1a2338;
+    --border:rgba(100,180,255,0.08);--border2:rgba(100,180,255,0.15);
+    --text:#d4e4ff;--text2:#7a9ac0;--text3:#3d5470;
+    --accent:#38bdf8;--accent2:#7dd3fc;
+    --cyan:#06b6d4;--green:#34d399;--amber:#fbbf24;
+    --red:#f87171;--purple:#a78bfa;--pink:#f472b6;--orange:#fb923c;
+    --teal:#2dd4bf;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;font-weight:300;min-height:100vh;line-height:1.65}
+  .nav{position:sticky;top:0;z-index:100;background:rgba(8,12,20,0.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;overflow-x:auto;padding:0 1.25rem}
+  .nav-logo{font-weight:700;font-size:12px;color:var(--accent);padding-right:16px;border-right:1px solid var(--border);margin-right:6px;white-space:nowrap;line-height:46px;letter-spacing:.05em;text-transform:uppercase}
+  .nav a{display:flex;align-items:center;gap:4px;padding:0 10px;height:46px;font-size:11.5px;font-weight:400;color:var(--text3);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+  .nav a:hover{color:var(--text2)}.nav a.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .screen{display:none;padding:1.75rem 1.5rem;max-width:880px;margin:0 auto}.screen.on{display:block}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1.4rem;margin-bottom:12px;transition:border-color .15s}.card:hover{border-color:var(--border2)}
+  h1{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px}
+  h2{font-size:18px;font-weight:600;margin-bottom:10px;color:var(--text)}
+  h3{font-size:13.5px;font-weight:500;margin-bottom:8px;color:var(--text)}
+  p{font-size:13.5px;color:var(--text2);line-height:1.7}
+  ul,ol{padding-left:1.2rem}li{font-size:13.5px;color:var(--text2);margin-bottom:4px}
+  strong{color:var(--text);font-weight:500}
+  code{font-family:'DM Mono',monospace;font-size:11.5px;background:rgba(56,189,248,0.1);color:var(--accent2);padding:1px 5px;border-radius:4px}
+  pre{font-family:'DM Mono',monospace;font-size:12px;background:var(--surface2);border:1px solid var(--border);padding:13px 15px;border-radius:9px;overflow-x:auto;line-height:1.8;margin:9px 0;color:#93c5fd}
+  pre .c{color:var(--text3)}pre .k{color:var(--purple)}pre .s{color:var(--green)}pre .n{color:var(--cyan)}pre .x{color:var(--orange)}pre .t{color:var(--accent)}
+  .tag{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:20px;margin:0 3px 4px 0;letter-spacing:.02em}
+  .ta{background:rgba(56,189,248,0.1);color:var(--accent);border:1px solid rgba(56,189,248,0.2)}
+  .tg{background:rgba(52,211,153,0.1);color:var(--green);border:1px solid rgba(52,211,153,0.2)}
+  .tp{background:rgba(167,139,250,0.1);color:var(--purple);border:1px solid rgba(167,139,250,0.2)}
+  .to{background:rgba(251,146,60,0.1);color:var(--orange);border:1px solid rgba(251,146,60,0.2)}
+  .ty{background:rgba(251,191,36,0.1);color:var(--amber);border:1px solid rgba(251,191,36,0.2)}
+  .tr{background:rgba(248,113,113,0.1);color:var(--red);border:1px solid rgba(248,113,113,0.2)}
+  .tk{background:rgba(244,114,182,0.1);color:var(--pink);border:1px solid rgba(244,114,182,0.2)}
+  .hl{border-left:3px solid var(--accent);background:rgba(56,189,248,0.06);padding:9px 13px;border-radius:0 7px 7px 0;margin:9px 0}
+  .hl p{color:var(--accent2);font-size:13px}
+  .hl.green{border-left-color:var(--green);background:rgba(52,211,153,0.06)}.hl.green p{color:var(--green)}
+  .hl.amber{border-left-color:var(--amber);background:rgba(251,191,36,0.06)}.hl.amber p{color:var(--amber)}
+  .hl.purple{border-left-color:var(--purple);background:rgba(167,139,250,0.07)}.hl.purple p{color:var(--purple)}
+  .hl.red{border-left-color:var(--red);background:rgba(248,113,113,0.06)}.hl.red p{color:var(--red)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .mini{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px 13px}
+  .mini h4{font-size:12.5px;font-weight:500;margin-bottom:5px;color:var(--text)}.mini p,.mini li{font-size:12px}
+  .step{display:flex;align-items:flex-start;gap:11px;margin-bottom:11px}
+  .sn{min-width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:'Space Mono',monospace}
+  .sa{background:rgba(56,189,248,0.15);color:var(--accent)}
+  .sg{background:rgba(52,211,153,0.15);color:var(--green)}
+  .sp{background:rgba(167,139,250,0.15);color:var(--purple)}
+  .so{background:rgba(251,146,60,0.15);color:var(--orange)}
+  .sy{background:rgba(251,191,36,0.15);color:var(--amber)}
+  .sk{background:rgba(244,114,182,0.15);color:var(--pink)}
+  .step-t{font-size:13.5px;color:var(--text2);padding-top:3px}
+  /* FLOW DIAGRAM */
+  .flow{display:flex;align-items:center;gap:0;margin:12px 0;overflow-x:auto;padding-bottom:4px}
+  .flow-box{min-width:100px;padding:8px 10px;border-radius:8px;text-align:center;flex-shrink:0}
+  .flow-arrow{color:var(--text3);font-size:18px;padding:0 4px;flex-shrink:0}
+  /* BLOCK TYPES */
+  .block-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+  .block-row:last-child{border-bottom:none}
+  .block-badge{font-family:'DM Mono',monospace;font-size:10.5px;font-weight:500;padding:3px 8px;border-radius:4px;min-width:160px;text-align:center;flex-shrink:0}
+  /* FC */
+  .fc{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:13px 15px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+  .fc:hover{border-color:rgba(56,189,248,0.3)}.fc.open{border-color:rgba(56,189,248,0.45)}
+  .fc .fq{font-size:13.5px;font-weight:500;color:var(--text)}.fc .fh{font-size:11px;color:var(--text3);margin-top:4px}
+  .fc .fa{font-size:13px;color:var(--text2);margin-top:9px;padding-top:9px;border-top:1px solid var(--border);display:none;line-height:1.7}.fc .fa.open{display:block}
+  .nbtn{font-size:11.5px;padding:5px 11px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s}.nbtn:hover{border-color:var(--accent);color:var(--accent)}
+  /* SCHEMA VIZ */
+  .schema-box{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:12px 14px;margin:9px 0}
+  .schema-key{color:var(--amber);font-family:'DM Mono',monospace;font-size:12px}
+  .schema-val{color:var(--green);font-family:'DM Mono',monospace;font-size:12px}
+  .schema-desc{color:var(--text3);font-size:11.5px;margin-left:8px}
+
+  /* TL;DR PRA FIXAR */
+  .tldr{background:linear-gradient(135deg,rgba(56,189,248,0.10),rgba(167,139,250,0.06));border:1px solid rgba(56,189,248,0.25);border-radius:12px;padding:14px 16px;margin-bottom:12px;position:relative;overflow:hidden}
+  .tldr::before{content:'';position:absolute;left:0;top:0;width:4px;height:100%;background:linear-gradient(180deg,var(--accent),var(--purple))}
+  .tldr-label{display:inline-flex;align-items:center;gap:6px;font-family:'Space Grotesk',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:7px}
+  .tldr-label::before{content:'🎯';font-size:12px}
+  .tldr h3{font-size:14px;color:var(--text);margin-bottom:6px;font-weight:600}
+  .tldr ul{padding-left:1.1rem;margin:0}
+  .tldr li{font-size:12.5px;color:var(--text);margin-bottom:5px;line-height:1.55}
+  .tldr li::marker{color:var(--accent)}
+  .tldr li strong{color:var(--accent2);font-weight:600}
+
+  /* INLINE QUIZ — recall ativo */
+  .recall{background:var(--surface2);border:1px solid rgba(45,212,191,0.25);border-radius:10px;padding:12px 14px;margin:12px 0;cursor:pointer;transition:all .15s;position:relative}
+  .recall:hover{border-color:rgba(45,212,191,0.5);background:#172033}
+  .recall-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .recall-icon{width:21px;height:21px;border-radius:50%;background:rgba(45,212,191,0.15);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex-shrink:0}
+  .recall-label{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--teal)}
+  .recall-q{font-size:13px;color:var(--text);font-weight:500;line-height:1.5}
+  .recall-a{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(45,212,191,0.25);font-size:12.5px;color:var(--text2);line-height:1.6}
+  .recall.open .recall-a{display:block}
+  .recall-hint{font-size:10.5px;color:var(--text3);margin-top:5px}
+  .recall.open .recall-hint{display:none}
+
+  /* QUIZ MODE */
+  .quiz-progress{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:11px 14px;margin-bottom:12px;display:flex;align-items:center;gap:13px}
+  .qp-bar{flex:1;height:7px;background:var(--bg);border-radius:4px;overflow:hidden}
+  .qp-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--purple));border-radius:4px;transition:width .4s ease;width:0%}
+  .qp-text{font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text2);white-space:nowrap}
+  .qp-score{font-family:'Space Grotesk',sans-serif;font-weight:600;color:var(--accent2)}
+
+  .quiz-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.3rem;margin-bottom:12px}
+  .quiz-num{font-family:'DM Mono',monospace;font-size:10.5px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:7px}
+  .quiz-q{font-size:15px;color:var(--text);font-weight:500;line-height:1.5;margin-bottom:13px}
+  .quiz-opts{display:flex;flex-direction:column;gap:7px}
+  .quiz-opt{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:11px 13px;cursor:pointer;transition:all .15s;font-size:13px;color:var(--text2);display:flex;align-items:center;gap:10px;text-align:left}
+  .quiz-opt:hover{border-color:var(--border2);background:var(--surface3);color:var(--text)}
+  .quiz-opt-letter{width:23px;height:23px;border-radius:6px;background:var(--bg);color:var(--text3);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11.5px;font-weight:600;flex-shrink:0;transition:all .15s}
+  .quiz-opt:hover .quiz-opt-letter{background:rgba(56,189,248,0.15);color:var(--accent)}
+  .quiz-opt.correct{border-color:rgba(52,211,153,0.5);background:rgba(52,211,153,0.08);color:var(--text)}
+  .quiz-opt.correct .quiz-opt-letter{background:rgba(52,211,153,0.2);color:var(--green)}
+  .quiz-opt.wrong{border-color:rgba(248,113,113,0.5);background:rgba(248,113,113,0.08);color:var(--text)}
+  .quiz-opt.wrong .quiz-opt-letter{background:rgba(248,113,113,0.2);color:var(--red)}
+  .quiz-opt.disabled{cursor:default;pointer-events:none;opacity:0.55}
+  .quiz-feedback{display:none;margin-top:13px;padding:11px 13px;border-radius:9px;font-size:12.5px;line-height:1.6}
+  .quiz-feedback.show{display:block}
+  .quiz-feedback.ok{background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.3);color:#86efac}
+  .quiz-feedback.no{background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.3);color:#fca5a5}
+  .quiz-feedback strong{color:inherit;font-weight:600}
+  .quiz-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px}
+  .quiz-next{padding:8px 17px;font-size:12.5px;font-weight:500;background:var(--accent);color:#0a1424;border:none;border-radius:7px;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:all .15s}
+  .quiz-next:hover{background:var(--accent2)}
+  .quiz-next:disabled{background:var(--surface2);color:var(--text3);cursor:not-allowed}
+
+  .quiz-result{text-align:center;padding:1.8rem 1.4rem}
+  .quiz-result-score{font-family:'Space Grotesk',sans-serif;font-size:52px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:7px;line-height:1}
+  .quiz-result-label{color:var(--text2);font-size:13.5px;margin-bottom:16px}
+  .quiz-result-msg{color:var(--text);font-size:14px;font-weight:500;margin-bottom:16px}
+
+  @media(max-width:600px){.g2,.g3{grid-template-columns:1fr}.screen{padding:1.25rem 1rem}.flow{flex-direction:column;align-items:flex-start}.flow-arrow{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="nav-logo">Tool Use</span>
+  <a href="#" class="active" onclick="show(0,this)">🗺 Geral</a>
+  <a href="#" onclick="show(1,this)">🔌 Intro</a>
+  <a href="#" onclick="show(2,this)">🛠 Funções</a>
+  <a href="#" onclick="show(3,this)">📄 Schema JSON</a>
+  <a href="#" onclick="show(4,this)">📦 Multi-Block</a>
+  <a href="#" onclick="show(5,this)">📬 Tool Result</a>
+  <a href="#" onclick="show(6,this)">🔁 Loop</a>
+  <a href="#" onclick="show(7,this)">➕ + Ferramentas</a>
+  <a href="#" onclick="show(8,this)">📡 Streaming</a>
+  <a href="#" onclick="show(9,this)">📝 Editor Texto</a>
+  <a href="#" onclick="show(10,this)">🌐 Busca Web</a>
+  <a href="#" onclick="show(11,this)">🎮 Quiz</a>
+  <a href="#" onclick="show(12,this)">🃏 Flashcards</a>
+</nav>
+
+<!-- 0: VISÃO GERAL -->
+<div class="screen on" id="s0">
+  <div class="card">
+    <h1>Uso de Ferramentas com Claude</h1>
+    <p>Ferramentas permitem que Claude acesse o mundo externo — dados em tempo real, APIs, bancos de dados e sistemas externos.</p>
+    <div style="margin-top:1.25rem">
+      <svg width="100%" viewBox="0 0 780 360">
+        <circle cx="390" cy="180" r="65" fill="rgba(56,189,248,0.05)"/>
+        <rect x="278" y="150" width="224" height="60" rx="11" fill="rgba(56,189,248,0.1)" stroke="rgba(56,189,248,0.3)" stroke-width="1"/>
+        <text x="390" y="174" text-anchor="middle" font-size="13" font-weight="600" fill="#38bdf8" font-family="Space Grotesk,sans-serif">Tool Use</text>
+        <text x="390" y="195" text-anchor="middle" font-size="10" fill="rgba(56,189,248,0.6)" font-family="Space Grotesk,sans-serif">Claude + Mundo Externo</text>
+        <!-- Nós -->
+        <g style="cursor:pointer" onclick="showN(1)"><rect x="10" y="15" width="148" height="48" rx="8" fill="rgba(52,211,153,0.08)" stroke="rgba(52,211,153,0.28)" stroke-width="1"/><text x="84" y="34" text-anchor="middle" font-size="11" font-weight="500" fill="#34d399" font-family="Space Grotesk,sans-serif">🔌 Introdução</text><text x="84" y="53" text-anchor="middle" font-size="9.5" fill="rgba(52,211,153,0.6)" font-family="Space Grotesk,sans-serif">Fluxo de 4 etapas</text></g>
+        <g style="cursor:pointer" onclick="showN(2)"><rect x="10" y="103" width="148" height="48" rx="8" fill="rgba(167,139,250,0.08)" stroke="rgba(167,139,250,0.28)" stroke-width="1"/><text x="84" y="122" text-anchor="middle" font-size="11" font-weight="500" fill="#a78bfa" font-family="Space Grotesk,sans-serif">🛠 Funções Tool</text><text x="84" y="141" text-anchor="middle" font-size="9.5" fill="rgba(167,139,250,0.6)" font-family="Space Grotesk,sans-serif">Python + validação</text></g>
+        <g style="cursor:pointer" onclick="showN(3)"><rect x="10" y="191" width="148" height="48" rx="8" fill="rgba(251,191,36,0.08)" stroke="rgba(251,191,36,0.28)" stroke-width="1"/><text x="84" y="210" text-anchor="middle" font-size="11" font-weight="500" fill="#fbbf24" font-family="Space Grotesk,sans-serif">📄 Schema JSON</text><text x="84" y="229" text-anchor="middle" font-size="9.5" fill="rgba(251,191,36,0.6)" font-family="Space Grotesk,sans-serif">name + desc + input</text></g>
+        <g style="cursor:pointer" onclick="showN(4)"><rect x="10" y="279" width="148" height="48" rx="8" fill="rgba(251,146,60,0.08)" stroke="rgba(251,146,60,0.28)" stroke-width="1"/><text x="84" y="298" text-anchor="middle" font-size="11" font-weight="500" fill="#fb923c" font-family="Space Grotesk,sans-serif">📦 Multi-Block</text><text x="84" y="317" text-anchor="middle" font-size="9.5" fill="rgba(251,146,60,0.6)" font-family="Space Grotesk,sans-serif">text + tool_use</text></g>
+        <g style="cursor:pointer" onclick="showN(5)"><rect x="622" y="15" width="148" height="48" rx="8" fill="rgba(244,114,182,0.08)" stroke="rgba(244,114,182,0.28)" stroke-width="1"/><text x="696" y="34" text-anchor="middle" font-size="11" font-weight="500" fill="#f472b6" font-family="Space Grotesk,sans-serif">📬 Tool Result</text><text x="696" y="53" text-anchor="middle" font-size="9.5" fill="rgba(244,114,182,0.6)" font-family="Space Grotesk,sans-serif">Enviar resultado</text></g>
+        <g style="cursor:pointer" onclick="showN(6)"><rect x="622" y="103" width="148" height="48" rx="8" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.28)" stroke-width="1"/><text x="696" y="122" text-anchor="middle" font-size="11" font-weight="500" fill="#38bdf8" font-family="Space Grotesk,sans-serif">🔁 Loop Conversa</text><text x="696" y="141" text-anchor="middle" font-size="9.5" fill="rgba(56,189,248,0.6)" font-family="Space Grotesk,sans-serif">stop_reason + run_tools</text></g>
+        <g style="cursor:pointer" onclick="showN(7)"><rect x="622" y="191" width="148" height="48" rx="8" fill="rgba(52,211,153,0.08)" stroke="rgba(52,211,153,0.28)" stroke-width="1"/><text x="696" y="210" text-anchor="middle" font-size="11" font-weight="500" fill="#34d399" font-family="Space Grotesk,sans-serif">➕ + Ferramentas</text><text x="696" y="229" text-anchor="middle" font-size="9.5" fill="rgba(52,211,153,0.6)" font-family="Space Grotesk,sans-serif">Padrão modular</text></g>
+        <g style="cursor:pointer" onclick="showN(8)"><rect x="622" y="279" width="148" height="48" rx="8" fill="rgba(167,139,250,0.08)" stroke="rgba(167,139,250,0.28)" stroke-width="1"/><text x="696" y="298" text-anchor="middle" font-size="11" font-weight="500" fill="#a78bfa" font-family="Space Grotesk,sans-serif">📡 Streaming</text><text x="696" y="317" text-anchor="middle" font-size="9.5" fill="rgba(167,139,250,0.6)" font-family="Space Grotesk,sans-serif">input_json_delta</text></g>
+        <!-- Built-in tools -->
+        <rect x="270" y="300" width="110" height="44" rx="8" fill="rgba(251,191,36,0.08)" stroke="rgba(251,191,36,0.28)" stroke-width="1" style="cursor:pointer" onclick="showN(9)"/>
+        <text x="325" y="319" text-anchor="middle" font-size="11" font-weight="500" fill="#fbbf24" font-family="Space Grotesk,sans-serif" style="cursor:pointer" onclick="showN(9)">📝 Editor</text>
+        <text x="325" y="336" text-anchor="middle" font-size="9.5" fill="rgba(251,191,36,0.6)" font-family="Space Grotesk,sans-serif" style="cursor:pointer" onclick="showN(9)">Built-in</text>
+        <rect x="400" y="300" width="110" height="44" rx="8" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.28)" stroke-width="1" style="cursor:pointer" onclick="showN(10)"/>
+        <text x="455" y="319" text-anchor="middle" font-size="11" font-weight="500" fill="#38bdf8" font-family="Space Grotesk,sans-serif" style="cursor:pointer" onclick="showN(10)">🌐 Web Search</text>
+        <text x="455" y="336" text-anchor="middle" font-size="9.5" fill="rgba(56,189,248,0.6)" font-family="Space Grotesk,sans-serif" style="cursor:pointer" onclick="showN(10)">Built-in</text>
+        <!-- Lines -->
+        <line x1="158" y1="39" x2="276" y2="168" stroke="rgba(52,211,153,0.18)" stroke-width="1"/>
+        <line x1="158" y1="127" x2="276" y2="174" stroke="rgba(167,139,250,0.18)" stroke-width="1"/>
+        <line x1="158" y1="215" x2="276" y2="180" stroke="rgba(251,191,36,0.18)" stroke-width="1"/>
+        <line x1="158" y1="303" x2="276" y2="186" stroke="rgba(251,146,60,0.18)" stroke-width="1"/>
+        <line x1="622" y1="39" x2="504" y2="168" stroke="rgba(244,114,182,0.18)" stroke-width="1"/>
+        <line x1="622" y1="127" x2="504" y2="174" stroke="rgba(56,189,248,0.18)" stroke-width="1"/>
+        <line x1="622" y1="215" x2="504" y2="180" stroke="rgba(52,211,153,0.18)" stroke-width="1"/>
+        <line x1="622" y1="303" x2="504" y2="186" stroke="rgba(167,139,250,0.18)" stroke-width="1"/>
+        <line x1="325" y1="300" x2="350" y2="210" stroke="rgba(251,191,36,0.15)" stroke-width="1"/>
+        <line x1="455" y1="300" x2="430" y2="210" stroke="rgba(56,189,248,0.15)" stroke-width="1"/>
+      </svg>
+    </div>
+  </div>
+  <!-- Fluxo básico -->
+  <div class="card">
+    <h3>Fluxo básico de uso de ferramentas</h3>
+    <div class="flow">
+      <div class="flow-box" style="background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.2)"><p style="font-size:11px;color:var(--green)">1. App envia<br>pergunta + schemas</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="background:rgba(167,139,250,0.08);border:1px solid rgba(167,139,250,0.2)"><p style="font-size:11px;color:var(--purple)">2. Claude pede<br>tool_use</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2)"><p style="font-size:11px;color:var(--amber)">3. Servidor executa<br>a função</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="background:rgba(251,146,60,0.08);border:1px solid rgba(251,146,60,0.2)"><p style="font-size:11px;color:var(--orange)">4. Envia tool_result<br>+ histórico</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.2)"><p style="font-size:11px;color:var(--accent)">5. Claude responde<br>com dados reais</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- 1: INTRO -->
+<div class="screen" id="s1">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — introdução</div>
+    <ul>
+      <li>Ferramentas existem para superar <strong>limitações do modelo</strong> (sem hora atual, sem APIs, sem ações)</li>
+      <li>O fluxo tem <strong>4 etapas</strong>: pergunta+schemas → tool_use → executar função → tool_result → resposta final</li>
+      <li>Quem decide chamar a ferramenta é <strong>Claude</strong>; quem executa é o <strong>seu servidor</strong></li>
+      <li>Princípio: <strong>amplie capacidades</strong> com ferramentas em vez de tentar contornar com prompts complexos</li>
+    </ul>
+  </div>
+  <div class="card"><h2>🔌 O que são Ferramentas?</h2><p>Ferramentas ampliam as capacidades de Claude além dos dados de treinamento — acesso a dados em tempo real, APIs externas e sistemas.</p></div>
+  <div class="card">
+    <h3>O problema sem ferramentas</h3>
+    <div style="background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.2);border-radius:9px;padding:12px 14px;margin-bottom:10px">
+      <p style="font-size:13px">User: "Qual é a previsão do tempo em São Francisco?"</p>
+      <p style="font-size:13px;margin-top:6px;color:var(--red)">Claude: "Desculpe, não tenho acesso a informações meteorológicas atualizadas."</p>
+    </div>
+    <div class="hl green"><p>Com ferramentas, Claude pode solicitar dados em tempo real e fornecer a previsão correta!</p></div>
+  </div>
+  <div class="card">
+    <h3>Fluxo completo de 4 etapas</h3>
+    <div class="step"><div class="sn sa">1</div><div class="step-t"><strong>Solicitação inicial</strong> — App envia a pergunta do usuário <em>junto com instruções</em> sobre como obter dados externos (schemas das ferramentas)</div></div>
+    <div class="step"><div class="sn sp">2</div><div class="step-t"><strong>Solicitação de ferramenta</strong> — Claude analisa a pergunta, decide que precisa de mais dados e retorna um bloco <code>tool_use</code></div></div>
+    <div class="step"><div class="sn sy">3</div><div class="step-t"><strong>Recuperação de dados</strong> — Seu servidor executa a função e busca as informações em APIs externas ou bancos de dados</div></div>
+    <div class="step"><div class="sn sg">4</div><div class="step-t"><strong>Resposta final</strong> — Você envia os dados de volta como <code>tool_result</code>; Claude gera a resposta final combinando tudo</div></div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">No fluxo de 4 etapas, quem <em>decide</em> chamar a ferramenta e quem <em>executa</em> a função? Por que essa separação importa?</div>
+    <div class="recall-hint">↓ tente pensar antes de clicar</div>
+    <div class="recall-a"><strong>Claude decide</strong> (etapa 2, retornando um bloco <code>tool_use</code>); <strong>seu servidor executa</strong> (etapa 3). Essa separação importa porque Claude nunca tem acesso direto a APIs ou ao seu sistema — ele só pede; você é quem mantém o controle (segurança, autenticação, rate limiting).</div>
+  </div>
+
+  <div class="card">
+    <h3>Projeto exemplo: Sistema de Lembretes</h3>
+    <p>3 ferramentas necessárias para resolver as limitações do Claude:</p>
+    <div class="g3" style="margin-top:10px">
+      <div class="mini"><h4 style="color:var(--accent)">get_current_datetime</h4><p>Claude sabe a data mas não a hora exata. Ferramenta resolve isso.</p></div>
+      <div class="mini"><h4 style="color:var(--purple)">add_duration_to_datetime</h4><p>Cálculos de datas complexos podem ser imprecisos. Ferramenta garante precisão.</p></div>
+      <div class="mini"><h4 style="color:var(--green)">set_reminder</h4><p>Claude não tem mecanismo de lembrete integrado. Ferramenta cria essa capacidade.</p></div>
+    </div>
+    <div class="hl" style="margin-top:10px"><p>Princípio fundamental: quando o modelo tem limitações, ampliamos suas capacidades por meio de ferramentas — não tentamos contornar com prompts complexos.</p></div>
+  </div>
+</div>
+
+<!-- 2: FUNÇÕES -->
+<div class="screen" id="s2">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — funções</div>
+    <ul>
+      <li>Tool function = <strong>função Python comum</strong> que roda no seu servidor quando Claude pede</li>
+      <li>4 boas práticas: <strong>nomes descritivos, validar entradas, erros claros, retorno utilizável</strong></li>
+      <li>Mensagens de erro explícitas <strong>ensinam Claude a se corrigir</strong> e tentar novamente</li>
+      <li>Pense em cada parâmetro como uma instrução: o nome dele já deve sugerir o que esperar</li>
+    </ul>
+  </div>
+  <div class="card"><h2>🛠 Funções de Ferramenta</h2><p>Uma tool function é uma função Python comum que roda no seu servidor quando Claude decide que precisa dela.</p></div>
+  <div class="card">
+    <h3>Boas práticas para escrever funções de ferramentas</h3>
+    <div class="g2">
+      <div class="mini"><h4 style="color:var(--accent)">✅ Nomes descritivos</h4><p>Tanto o nome da função quanto os parâmetros devem indicar claramente sua finalidade.</p></div>
+      <div class="mini"><h4 style="color:var(--green)">✅ Validar entradas</h4><p>Verificar parâmetros obrigatórios e lançar erros quando inválidos.</p></div>
+      <div class="mini"><h4 style="color:var(--purple)">✅ Mensagens de erro claras</h4><p>Claude pode ver os erros e tentar chamar a função novamente com parâmetros corrigidos!</p></div>
+      <div class="mini"><h4 style="color:var(--amber)">✅ Retorno utilizável</h4><p>Retornar algo que Claude possa usar para responder ao usuário.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Primeira ferramenta: get_current_datetime</h3>
+    <pre><span class="k">from</span> datetime <span class="k">import</span> datetime
+
+<span class="k">def</span> <span class="n">get_current_datetime</span>(date_format=<span class="s">"%Y-%m-%d %H:%M:%S"</span>):
+    <span class="k">if not</span> date_format:
+        <span class="k">raise</span> ValueError(<span class="s">"date_format cannot be empty"</span>)
+    <span class="k">return</span> datetime.now().strftime(date_format)
+
+<span class="c"># Exemplos de uso:</span>
+get_current_datetime()              <span class="c"># "2024-01-15 14:30:25"</span>
+get_current_datetime(<span class="s">"%H:%M"</span>)      <span class="c"># "14:30"</span>
+get_current_datetime(<span class="s">"%Y-%m-%d"</span>)   <span class="c"># "2024-01-15"</span></pre>
+    <div class="hl amber"><p>A validação ensina Claude a corrigir seus próprios erros. Se ele passar string vazia, o erro claro faz ele tentar novamente com um valor válido.</p></div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que lançar uma <code>ValueError</code> com mensagem clara é melhor que retornar silenciosamente <code>None</code> quando a entrada é inválida?</div>
+    <div class="recall-hint">↓ pense no que Claude vai fazer com cada saída</div>
+    <div class="recall-a">Porque Claude <strong>lê o erro como se fosse uma instrução</strong>: "date_format cannot be empty" diz o que está errado e o que corrigir. Já um <code>None</code> silencioso vira lixo no histórico — Claude não sabe se a função funcionou ou não, e pode incorporar o resultado errado na resposta final.</div>
+  </div>
+</div>
+
+<!-- 3: SCHEMA -->
+<div class="screen" id="s3">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — schema JSON</div>
+    <ul>
+      <li>Schema tem <strong>3 partes obrigatórias</strong>: <code>name</code>, <code>description</code>, <code>input_schema</code></li>
+      <li>A <strong>description</strong> (3-4 frases) é o que faz Claude decidir <em>quando</em> chamar a ferramenta</li>
+      <li><code>input_schema</code> = JSON Schema padrão com <strong>type, properties, required</strong></li>
+      <li>Use <code>ToolParam</code> para <strong>type safety</strong>; peça ao próprio Claude para gerar o schema a partir da função</li>
+    </ul>
+  </div>
+  <div class="card"><h2>📄 Schema JSON</h2><p>Após escrever a função, você precisa de um schema que informa ao Claude quais argumentos a função espera e quando usá-la.</p></div>
+  <div class="card">
+    <h3>3 partes do schema de ferramenta</h3>
+    <div class="g3">
+      <div class="mini"><h4 style="color:var(--accent)">name</h4><p>Nome claro e descritivo. Ex: <code>"get_current_datetime"</code></p></div>
+      <div class="mini"><h4 style="color:var(--purple)">description</h4><p>O que faz, quando usar, o que retorna. <strong>3-4 frases.</strong> Crucial para Claude decidir quando chamar.</p></div>
+      <div class="mini"><h4 style="color:var(--amber)">input_schema</h4><p>Schema JSON descrevendo cada parâmetro: tipo, descrição, se obrigatório.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Exemplo completo de schema</h3>
+    <pre>get_current_datetime_schema = {
+    <span class="s">"name"</span>: <span class="s">"get_current_datetime"</span>,
+    <span class="s">"description"</span>: <span class="s">"Returns the current date and time. Use when the user asks for the current time, date, or when you need to calculate dates relative to now."</span>,
+    <span class="s">"input_schema"</span>: {
+        <span class="s">"type"</span>: <span class="s">"object"</span>,
+        <span class="s">"properties"</span>: {
+            <span class="s">"date_format"</span>: {
+                <span class="s">"type"</span>: <span class="s">"string"</span>,
+                <span class="s">"description"</span>: <span class="s">"Python strftime format string. Default: '%Y-%m-%d %H:%M:%S'"</span>,
+                <span class="s">"default"</span>: <span class="s">"%Y-%m-%d %H:%M:%S"</span>
+            }
+        },
+        <span class="s">"required"</span>: []  <span class="c"># parâmetros obrigatórios aqui</span>
+    }
+}</pre>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que a <code>description</code> de um schema deveria explicar <em>quando usar</em>, não apenas <em>o que faz</em>?</div>
+    <div class="recall-hint">↓ pense no momento em que Claude está decidindo</div>
+    <div class="recall-a">Porque Claude usa a description como <strong>critério de seleção</strong>: ele compara a pergunta do usuário com a description para decidir qual ferramenta chamar. Uma description que só diz "Returns date and time" não ajuda a escolher entre ferramentas similares; "Use when the user asks for the current time…" sim.</div>
+  </div>
+
+  <div class="card">
+    <h3>Dica: peça ao Claude para gerar o schema</h3>
+    <div class="hl green"><p>Cole o código da sua função no Claude e peça: <em>"Escreva uma especificação de schema JSON válida para chamadas de ferramentas desta função, seguindo as melhores práticas da documentação Anthropic."</em></p></div>
+    <h3 style="margin-top:12px">Type safety com ToolParam</h3>
+    <pre><span class="k">from</span> anthropic.types <span class="k">import</span> ToolParam
+
+get_current_datetime_schema = ToolParam({
+    <span class="s">"name"</span>: <span class="s">"get_current_datetime"</span>,
+    <span class="c"># ... resto do schema</span>
+})
+<span class="c"># Evita erros de tipo ao usar com a API</span></pre>
+  </div>
+</div>
+
+<!-- 4: MULTI-BLOCK -->
+<div class="screen" id="s4">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — multi-block</div>
+    <ul>
+      <li>Resposta com ferramenta = <strong>lista de blocos</strong> (text + tool_use), não string única</li>
+      <li>O bloco <code>tool_use</code> tem <strong>id, name, input</strong></li>
+      <li><strong>SEMPRE preserve <code>response.content</code> inteiro</strong> ao adicionar ao histórico</li>
+      <li>Pegar só <code>response.content[0].text</code> <strong>perde o tool_use</strong> e quebra o contexto</li>
+    </ul>
+  </div>
+  <div class="card"><h2>📦 Mensagens Multi-Block</h2><p>Quando Claude usa uma ferramenta, a resposta não é mais texto simples — é uma mensagem com múltiplos blocos.</p></div>
+  <div class="card">
+    <h3>Como fazer a chamada com ferramentas</h3>
+    <pre>response = client.messages.create(
+    model=model,
+    max_tokens=<span class="n">1000</span>,
+    messages=messages,
+    tools=[get_current_datetime_schema],  <span class="c"># ← lista de schemas</span>
+)</pre>
+  </div>
+  <div class="card">
+    <h3>Estrutura da resposta com tool_use</h3>
+    <div class="block-row"><span class="block-badge" style="background:rgba(52,211,153,0.1);color:var(--green)">type: "text"</span><p style="font-size:13px">Texto explicativo: "Posso te ajudar a descobrir a hora atual. Deixe-me verificar..."</p></div>
+    <div class="block-row"><span class="block-badge" style="background:rgba(56,189,248,0.1);color:var(--accent)">type: "tool_use"</span><p style="font-size:13px">Instrução para chamar a ferramenta: nome, parâmetros de entrada, ID único</p></div>
+    <div style="margin-top:10px">
+      <p style="font-size:12.5px;color:var(--text3);margin-bottom:6px">O bloco tool_use contém:</p>
+      <div class="g3">
+        <div class="mini"><h4 style="color:var(--accent)">id</h4><p>ID único para rastrear essa chamada específica</p></div>
+        <div class="mini"><h4 style="color:var(--green)">name</h4><p>Nome da função a chamar</p></div>
+        <div class="mini"><h4 style="color:var(--amber)">input</h4><p>Dicionário com os parâmetros</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que <code>response.content[0].text</code> é o jeito ERRADO de salvar uma resposta com ferramenta no histórico, mesmo quando "funciona" no primeiro teste?</div>
+    <div class="recall-hint">↓ pense no que falta na próxima rodada</div>
+    <div class="recall-a">Porque você perde o bloco <code>tool_use</code>. Na próxima chamada, Claude vai ver no histórico uma resposta sem a chamada de ferramenta correspondente — e o seu <code>tool_result</code> vai apontar para um <code>tool_use_id</code> que <strong>não existe mais</strong> no histórico. A API rejeita ou Claude alucina um contexto fictício.</div>
+  </div>
+
+  <div class="card">
+    <h3>Adicionar resposta multi-block ao histórico</h3>
+    <pre><span class="c"># CORRETO: preserva todos os blocos</span>
+messages.append({
+    <span class="s">"role"</span>: <span class="s">"assistant"</span>,
+    <span class="s">"content"</span>: response.content  <span class="c"># toda a lista de blocos</span>
+})
+
+<span class="c"># ERRADO: perde o bloco tool_use</span>
+messages.append({
+    <span class="s">"role"</span>: <span class="s">"assistant"</span>,
+    <span class="s">"content"</span>: response.content[<span class="n">0</span>].text  <span class="c"># só texto!</span>
+})</pre>
+    <div class="hl red"><p>⚠️ Sempre preservar a estrutura completa do conteúdo. Perder o bloco tool_use quebra o contexto da conversa.</p></div>
+  </div>
+</div>
+
+<!-- 5: TOOL RESULT -->
+<div class="screen" id="s5">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — tool_result</div>
+    <ul>
+      <li>O resultado vai como mensagem de <strong>role "user"</strong>, com bloco <code>tool_result</code></li>
+      <li><code>tool_use_id</code> <strong>tem que bater</strong> com o id do <code>tool_use</code> original</li>
+      <li><code>content</code> é geralmente serializado com <code>json.dumps</code>, mas <strong>também aceita lista de blocos</strong> (text, image) — não é só string</li>
+      <li><strong>Sempre inclua os schemas</strong> também na chamada final, mesmo quando não há mais tool calls</li>
+    </ul>
+  </div>
+  <div class="card"><h2>📬 Enviando Tool Results</h2><p>Após executar a função, você precisa enviar o resultado de volta para Claude em um formato específico.</p></div>
+  <div class="card">
+    <h3>Executar a função com os parâmetros do Claude</h3>
+    <pre><span class="c"># Claude fornece os parâmetros em response.content[1].input</span>
+tool_params = response.content[<span class="n">1</span>].input  <span class="c"># dicionário</span>
+
+<span class="c"># Desempacotar e chamar a função:</span>
+result = get_current_datetime(**tool_params)  <span class="c"># ** desempacota dict</span></pre>
+  </div>
+  <div class="card">
+    <h3>Estrutura do bloco tool_result</h3>
+    <pre>messages.append({
+    <span class="s">"role"</span>: <span class="s">"user"</span>,
+    <span class="s">"content"</span>: [{
+        <span class="s">"type"</span>: <span class="s">"tool_result"</span>,
+        <span class="s">"tool_use_id"</span>: response.content[<span class="n">1</span>].id,  <span class="c"># ← deve bater com o ID!</span>
+        <span class="s">"content"</span>: <span class="s">"15:04:22"</span>,  <span class="c"># resultado serializado como string</span>
+        <span class="s">"is_error"</span>: <span class="k">False</span>
+    }]
+})</pre>
+    <div class="g3" style="margin-top:10px">
+      <div class="mini"><h4 style="color:var(--accent)">tool_use_id</h4><p>Deve ser igual ao ID do bloco tool_use correspondente</p></div>
+      <div class="mini"><h4 style="color:var(--green)">content</h4><p>Resultado: string (geralmente via <code>json.dumps</code>) <em>ou</em> lista de blocos (text/image)</p></div>
+      <div class="mini"><h4 style="color:var(--red)">is_error</h4><p><code>True</code> se ocorreu erro na execução</p></div>
+    </div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que enviar <code>tool_result</code> com <code>role: "user"</code> faz sentido, se não foi o usuário que gerou esse dado?</div>
+    <div class="recall-hint">↓ pense em quem está "falando" com Claude do ponto de vista da API</div>
+    <div class="recall-a">Da perspectiva da API, "user" é qualquer entrada que <strong>vem de fora do modelo</strong> — você (o app) é quem está fornecendo informação. Claude só fala com role "assistant"; tudo que ele <em>recebe</em> (perguntas humanas, resultados de ferramentas, contextos) entra como "user". É a polaridade da conversa, não a pessoa.</div>
+  </div>
+
+  <div class="card">
+    <h3>Chamada final — sempre inclua os schemas</h3>
+    <pre>final_response = client.messages.create(
+    model=model,
+    max_tokens=<span class="n">1000</span>,
+    messages=messages,
+    tools=[get_current_datetime_schema]  <span class="c"># ← mesmo sem nova tool call!</span>
+)
+<span class="c"># Claude precisa do schema para entender referências no histórico</span></pre>
+  </div>
+</div>
+
+<!-- 6: LOOP -->
+<div class="screen" id="s6">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — loop conversa</div>
+    <ul>
+      <li>Use <code>response.stop_reason</code>: <strong>"tool_use"</strong> = continuar; <strong>"end_turn"</strong> = parar</li>
+      <li>Estrutura: <strong>while True</strong> → chat → adicionar resposta → checar stop_reason → executar tools → adicionar results</li>
+      <li>Sempre <strong>filtrar blocos</strong> tool_use (a resposta pode ter texto + várias tool calls juntas)</li>
+      <li>Envolver execução em <strong>try/except</strong> e enviar erro como <code>is_error: True</code></li>
+    </ul>
+  </div>
+  <div class="card"><h2>🔁 Loop de Conversa Multi-Turno</h2><p>Quando Claude precisa de várias ferramentas em sequência, seu app precisa de um loop automático.</p></div>
+  <div class="card">
+    <h3>Detectando quando Claude quer usar ferramenta</h3>
+    <pre><span class="c"># stop_reason == "tool_use" → Claude quer chamar uma ferramenta</span>
+<span class="c"># stop_reason == "end_turn" → Claude tem a resposta final</span>
+
+<span class="k">if</span> response.stop_reason != <span class="s">"tool_use"</span>:
+    <span class="k">break</span>  <span class="c"># Claude terminou, sem mais ferramentas</span></pre>
+  </div>
+  <div class="card">
+    <h3>O loop completo</h3>
+    <pre><span class="k">def</span> <span class="n">run_conversation</span>(messages):
+    <span class="k">while True</span>:
+        response = chat(messages, tools=[get_current_datetime_schema])
+        add_assistant_message(messages, response)
+        print(text_from_message(response))  <span class="c"># mostra texto ao usuário</span>
+
+        <span class="k">if</span> response.stop_reason != <span class="s">"tool_use"</span>:
+            <span class="k">break</span>  <span class="c"># resposta final, sai do loop</span>
+
+        tool_results = run_tools(response)
+        add_user_message(messages, tool_results)
+
+    <span class="k">return</span> messages</pre>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">O que aconteceria se você esquecesse o <code>break</code> quando <code>stop_reason</code> for <code>"end_turn"</code>?</div>
+    <div class="recall-hint">↓ visualize o loop sem ele</div>
+    <div class="recall-a"><strong>Loop infinito</strong>: você ficaria chamando a API sem fim, sem nada novo para Claude responder. Cada iteração consome tokens e custa dinheiro. <code>"end_turn"</code> é o sinal de "acabou" — sem o break, você ignora esse sinal e a conversa vira um buraco negro.</div>
+  </div>
+
+  <div class="card">
+    <h3>Função run_tools — processar cada bloco</h3>
+    <pre><span class="k">def</span> <span class="n">run_tools</span>(message):
+    tool_requests = [b <span class="k">for</span> b <span class="k">in</span> message.content <span class="k">if</span> b.type == <span class="s">"tool_use"</span>]
+    tool_result_blocks = []
+
+    <span class="k">for</span> req <span class="k">in</span> tool_requests:
+        <span class="k">try</span>:
+            output = run_tool(req.name, req.input)
+            tool_result_blocks.append({
+                <span class="s">"type"</span>: <span class="s">"tool_result"</span>,
+                <span class="s">"tool_use_id"</span>: req.id,
+                <span class="s">"content"</span>: json.dumps(output),
+                <span class="s">"is_error"</span>: <span class="k">False</span>
+            })
+        <span class="k">except</span> Exception <span class="k">as</span> e:
+            tool_result_blocks.append({
+                <span class="s">"type"</span>: <span class="s">"tool_result"</span>,
+                <span class="s">"tool_use_id"</span>: req.id,
+                <span class="s">"content"</span>: <span class="s">f"Error: {e}"</span>,
+                <span class="s">"is_error"</span>: <span class="k">True</span>
+            })
+    <span class="k">return</span> tool_result_blocks</pre>
+  </div>
+  <div class="card">
+    <h3>Roteador de ferramentas escalável</h3>
+    <pre><span class="k">def</span> <span class="n">run_tool</span>(tool_name, tool_input):
+    <span class="k">if</span> tool_name == <span class="s">"get_current_datetime"</span>:
+        <span class="k">return</span> get_current_datetime(**tool_input)
+    <span class="k">elif</span> tool_name == <span class="s">"add_duration_to_datetime"</span>:
+        <span class="k">return</span> add_duration_to_datetime(**tool_input)
+    <span class="k">elif</span> tool_name == <span class="s">"set_reminder"</span>:
+        <span class="k">return</span> set_reminder(**tool_input)
+    <span class="c"># Adicione novas ferramentas aqui</span></pre>
+    <div class="hl green"><p>Padrão modular: adicionar novas ferramentas não requer reestruturar o loop de conversa.</p></div>
+  </div>
+  <div class="card">
+    <h3>Funções auxiliares atualizadas</h3>
+    <pre><span class="k">from</span> anthropic.types <span class="k">import</span> Message
+
+<span class="k">def</span> <span class="n">add_user_message</span>(messages, message):
+    messages.append({
+        <span class="s">"role"</span>: <span class="s">"user"</span>,
+        <span class="s">"content"</span>: message.content <span class="k">if isinstance</span>(message, Message) <span class="k">else</span> message
+    })
+
+<span class="k">def</span> <span class="n">text_from_message</span>(message):
+    <span class="k">return</span> <span class="s">"\n"</span>.join([b.text <span class="k">for</span> b <span class="k">in</span> message.content <span class="k">if</span> b.type == <span class="s">"text"</span>])</pre>
+  </div>
+</div>
+
+<!-- 7: MÚLTIPLAS FERRAMENTAS -->
+<div class="screen" id="s7">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — múltiplas ferramentas</div>
+    <ul>
+      <li>Adicionar uma nova ferramenta segue um <strong>padrão de 4 passos</strong> (função → schema → lista → roteador)</li>
+      <li>A lógica do <strong>loop e do tratamento de erros não muda</strong> — só os endpoints novos</li>
+      <li>Claude consegue <strong>encadear ferramentas</strong> sozinho (saída de uma vira entrada da outra)</li>
+      <li>Esse modelo escala para dezenas de ferramentas sem reescrever a infraestrutura</li>
+    </ul>
+  </div>
+  <div class="card"><h2>➕ Adicionando Múltiplas Ferramentas</h2><p>Com a infraestrutura pronta, adicionar novas ferramentas segue um padrão simples e previsível.</p></div>
+  <div class="card">
+    <h3>Padrão de 4 passos para nova ferramenta</h3>
+    <div class="step"><div class="sn sa">1</div><div class="step-t">Criar a função de implementação</div></div>
+    <div class="step"><div class="sn sp">2</div><div class="step-t">Definir o schema JSON da ferramenta</div></div>
+    <div class="step"><div class="sn sy">3</div><div class="step-t">Adicionar o schema à lista em <code>run_conversation</code></div></div>
+    <div class="step"><div class="sn sg">4</div><div class="step-t">Adicionar um caso <code>elif</code> em <code>run_tool</code></div></div>
+    <div class="hl" style="margin-top:8px"><p>Isso é tudo! A lógica do loop e tratamento de erros já estão prontos.</p></div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">No exemplo "Defina um lembrete… faltam 177 dias para 1º de janeiro de 2050", por que Claude precisa chamar <em>duas</em> ferramentas em sequência em vez de uma?</div>
+    <div class="recall-hint">↓ pense no que set_reminder não sabe fazer sozinho</div>
+    <div class="recall-a"><code>set_reminder</code> precisa de uma <strong>data exata</strong>, não de uma duração. Como Claude (e a ferramenta) não calcula datas com precisão sozinho, ele primeiro chama <code>add_duration_to_datetime</code> para obter "27 de junho de 2050" e <strong>usa essa saída como entrada</strong> de <code>set_reminder</code>. É um encadeamento natural de tools.</div>
+  </div>
+
+  <div class="card">
+    <h3>Adicionar ao run_conversation</h3>
+    <pre>response = chat(messages, tools=[
+    get_current_datetime_schema,
+    add_duration_to_datetime_schema,   <span class="c"># ← nova</span>
+    set_reminder_schema                <span class="c"># ← nova</span>
+])</pre>
+  </div>
+  <div class="card">
+    <h3>Testando: pedido que usa múltiplas ferramentas</h3>
+    <div class="mini" style="margin-bottom:10px"><p>"<em>Defina um lembrete para minha consulta médica. Faltam 177 dias para 1º de janeiro de 2050.</em>"</p></div>
+    <p>Claude resolve em sequência:</p>
+    <div class="step" style="margin-top:10px"><div class="sn sa">1</div><div class="step-t">Chama <code>add_duration_to_datetime</code> → calcula 27 de junho de 2050</div></div>
+    <div class="step"><div class="sn sg">2</div><div class="step-t">Chama <code>set_reminder</code> → define lembrete para essa data</div></div>
+    <div class="step"><div class="sn sp">3</div><div class="step-t">Responde com confirmação natural ao usuário</div></div>
+  </div>
+</div>
+
+<!-- 8: STREAMING -->
+<div class="screen" id="s8">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — streaming</div>
+    <ul>
+      <li>O evento real do protocolo SSE é <code>input_json_delta</code> (subtipo de <code>content_block_delta</code>) e traz o campo <strong>partial_json</strong> (fragmento)</li>
+      <li>O <strong>snapshot</strong> (JSON acumulado) é uma conveniência do helper <code>client.messages.stream()</code> do SDK Python — não vem no evento bruto da API</li>
+      <li>Modo padrão: API <strong>bufferiza e valida</strong> pares chave-valor — daí os "atrasos seguidos de rajadas"</li>
+      <li>Modo <strong>fine-grained</strong>: envia tudo na hora, sem validação (mais rápido, JSON pode quebrar)</li>
+      <li>Use fine-grained com <strong>try/except em json.loads</strong> para tolerar fragmentos inválidos</li>
+    </ul>
+  </div>
+  <div class="card"><h2>📡 Streaming com Ferramentas</h2><p>Com streaming ativado, você recebe atualizações em tempo real enquanto Claude gera os argumentos da ferramenta.</p></div>
+  <div class="card">
+    <h3>Novo tipo de evento: input_json_delta</h3>
+    <p style="margin-bottom:8px">Os eventos SSE brutos da API chegam como <code>content_block_delta</code> com <code>delta.type == "input_json_delta"</code> contendo um campo <code>partial_json</code>. O <code>snapshot</code> é uma conveniência do helper <code>client.messages.stream()</code> do SDK Python (que acumula os fragmentos para você) — ele <strong>não</strong> existe no evento bruto.</p>
+    <div class="g2">
+      <div class="mini"><h4 style="color:var(--accent)">partial_json (API)</h4><p>Fragmento de JSON representando parte dos argumentos gerados até agora. Vem dentro de <code>delta</code> em eventos <code>input_json_delta</code>.</p></div>
+      <div class="mini"><h4 style="color:var(--green)">snapshot (SDK helper)</h4><p>JSON cumulativo completo construído pelo helper a partir de todos os fragmentos. Disponível via <code>client.messages.stream()</code>.</p></div>
+    </div>
+    <pre style="margin-top:10px"><span class="c"># Usando o helper do SDK Python:</span>
+<span class="k">with</span> client.messages.stream(...) <span class="k">as</span> stream:
+    <span class="k">for</span> event <span class="k">in</span> stream:
+        <span class="k">if</span> event.type == <span class="s">"input_json"</span>:        <span class="c"># evento sintético do helper</span>
+            print(event.partial_json)        <span class="c"># delta atual</span>
+            current_args = event.snapshot    <span class="c"># acumulado (helper)</span>
+
+<span class="c"># Lendo eventos SSE brutos:</span>
+<span class="c"># content_block_delta → delta.type == "input_json_delta" → delta.partial_json</span></pre>
+  </div>
+  <div class="card">
+    <h3>Modo padrão: validação com buffer</h3>
+    <p>A API Anthropic não envia fragmentos imediatamente — ela aguarda pares chave-valor completos, valida e então envia tudo de uma vez.</p>
+    <div class="hl amber"><p>Isso explica os "atrasos seguidos de rajadas" no streaming de ferramentas. A API aguarda um campo inteiro ficar pronto antes de liberar.</p></div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Qual a diferença prática entre <code>partial_json</code> e <code>snapshot</code>? Quando você usaria cada um — e qual deles é "do protocolo" vs "do SDK"?</div>
+    <div class="recall-hint">↓ pense em "delta" vs "estado atual"</div>
+    <div class="recall-a"><code>partial_json</code> é o <strong>delta</strong> que vem do próprio evento <code>input_json_delta</code> da API (só o que chegou agora — útil para mostrar caracteres aparecendo na UI). <code>snapshot</code> é o <strong>estado acumulado</strong> que o helper <code>client.messages.stream()</code> do SDK Python monta pra você (todos os fragmentos juntos — útil para tentar parsear o JSON parcial). Em código que lê SSE bruto, <code>snapshot</code> não existe; você precisa concatenar os <code>partial_json</code> manualmente.</div>
+  </div>
+
+  <div class="card">
+    <h3>Fine-grained: sem buffer, sem validação</h3>
+    <p>Ativa o envio imediato de cada fragmento conforme gerado, sem esperar o campo inteiro.</p>
+    <pre>run_conversation(messages, tools=[save_article_schema], fine_grained=<span class="k">True</span>)</pre>
+    <div class="g2" style="margin-top:10px">
+      <div class="mini"><h4 style="color:var(--green)">✅ Vantagens</h4><ul><li>Fragmentos chegam imediatamente</li><li>Progresso em tempo real</li><li>UX mais responsiva</li></ul></div>
+      <div class="mini"><h4 style="color:var(--red)">⚠️ Cuidado</h4><ul><li>Validação JSON desativada</li><li>Pode receber JSON inválido</li><li>Precisa de tratamento de erros robusto</li></ul></div>
+    </div>
+    <pre style="margin-top:10px"><span class="k">try</span>:
+    parsed = json.loads(chunk.snapshot)
+<span class="k">except</span> json.JSONDecodeError:
+    print(<span class="s">"JSON parcial ainda inválido, continuando..."</span>)</pre>
+  </div>
+</div>
+
+<!-- 9: EDITOR TEXTO -->
+<div class="screen" id="s9">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — editor de texto</div>
+    <ul>
+      <li>É uma <strong>ferramenta built-in</strong>: Claude já tem o schema, você só fornece a implementação</li>
+      <li>O <code>type</code> e o <code>name</code> do schema <strong>variam por versão do modelo</strong> (text_editor_20241022, _20250124, _20250429)</li>
+      <li>Operações: <strong>visualizar, listar, substituir, criar, inserir, desfazer</strong> (atenção: <code>undo_edit</code> só existe nas versões anteriores a <code>text_editor_20250429</code> — foi removido no Claude 4)</li>
+      <li>Você é responsável pela <strong>execução real no filesystem</strong> — Claude só pede</li>
+    </ul>
+  </div>
+  <div class="card"><h2>📝 Ferramenta Built-in: Editor de Texto</h2><p>Claude já vem com um editor de texto integrado. Você não precisa criar o schema — apenas fornecer a implementação.</p></div>
+  <div class="card">
+    <h3>O que o editor de texto pode fazer</h3>
+    <div class="g2">
+      <div class="mini"><ul><li>Visualizar conteúdo de arquivo</li><li>Listar diretório</li><li>Ver intervalo específico de linhas</li></ul></div>
+      <div class="mini"><ul><li>Substituir texto em arquivo</li><li>Criar novos arquivos</li><li>Inserir em linha específica</li><li>Desfazer edições recentes <em>(somente nas versões anteriores a <code>text_editor_20250429</code>; removido no Claude 4)</em></li></ul></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Schema por versão do modelo</h3>
+    <pre><span class="k">def</span> <span class="n">get_text_edit_schema</span>(model):
+    <span class="k">if</span> model.startswith(<span class="s">"claude-3-5-sonnet"</span>):
+        <span class="c"># tem undo_edit</span>
+        <span class="k">return</span> {<span class="s">"type"</span>: <span class="s">"text_editor_20241022"</span>, <span class="s">"name"</span>: <span class="s">"str_replace_editor"</span>}
+    <span class="k">elif</span> model.startswith(<span class="s">"claude-3-7-sonnet"</span>):
+        <span class="c"># tem undo_edit</span>
+        <span class="k">return</span> {<span class="s">"type"</span>: <span class="s">"text_editor_20250124"</span>, <span class="s">"name"</span>: <span class="s">"str_replace_based_edit_tool"</span>}
+    <span class="k">elif</span> model.startswith(<span class="s">"claude-sonnet-4"</span>) <span class="k">or</span> model.startswith(<span class="s">"claude-opus-4"</span>):
+        <span class="c"># Claude 4: undo_edit foi REMOVIDO</span>
+        <span class="k">return</span> {<span class="s">"type"</span>: <span class="s">"text_editor_20250429"</span>, <span class="s">"name"</span>: <span class="s">"str_replace_based_edit_tool"</span>}</pre>
+    <div class="hl amber"><p>Consulte a documentação Anthropic para as strings de versão mais atualizadas: <code>docs.anthropic.com/en/docs/agents-and-tools/tool-use/text-editor-tool</code></p></div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Numa ferramenta built-in como o editor, qual é a parte que <em>você</em> ainda precisa escrever — e por quê isso é responsabilidade sua e não da Anthropic?</div>
+    <div class="recall-hint">↓ pense em segurança e contexto local</div>
+    <div class="recall-a">Você escreve a <strong>implementação real</strong> — o código que abre, lê, escreve e modifica arquivos no <em>seu</em> filesystem. A Anthropic não pode (e não deve) ter acesso ao seu disco; só você sabe quais diretórios podem ser tocados, quais permissões aplicar, quais paths bloquear. Claude descreve a operação; você decide se e como executar.</div>
+  </div>
+
+  <div class="card">
+    <h3>Diferença chave: schema vs implementação</h3>
+    <div class="g2">
+      <div class="mini"><h4 style="color:var(--green)">✅ Claude fornece</h4><p>O schema completo da ferramenta (o Claude já sabe como solicitar operações de arquivo)</p></div>
+      <div class="mini"><h4 style="color:var(--amber)">🛠 Você fornece</h4><p>A implementação das funções que realmente executam as operações no sistema de arquivos</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Exemplo de uso</h3>
+    <p style="margin-bottom:8px"><em>"Abra o arquivo ./main.py e escreva uma função para calcular pi com 5 dígitos. Crie também ./test.py para testar."</em></p>
+    <div class="step"><div class="sn sa">1</div><div class="step-t">Claude lê o arquivo atual com a ferramenta</div></div>
+    <div class="step"><div class="sn sg">2</div><div class="step-t">Substitui o conteúdo com a nova função de pi</div></div>
+    <div class="step"><div class="sn sp">3</div><div class="step-t">Cria o arquivo test.py com os testes unitários</div></div>
+  </div>
+</div>
+
+<!-- 10: WEB SEARCH -->
+<div class="screen" id="s10">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — busca web</div>
+    <ul>
+      <li>Built-in <strong>completo</strong>: Claude executa a busca; você só fornece o schema (sem implementação)</li>
+      <li><code>max_uses</code> <strong>limita buscas</strong> por conversa (Claude pode encadear)</li>
+      <li><code>allowed_domains</code> <strong>restringe</strong> a fontes confiáveis (ex: <code>nih.gov</code>)</li>
+      <li>Resposta traz blocos especiais: <strong>ServerToolUseBlock, WebSearchToolResultBlock, citation</strong></li>
+    </ul>
+  </div>
+  <div class="card"><h2>🌐 Ferramenta Built-in: Busca Web</h2><p>Claude gerencia todo o processo de busca automaticamente. Você só precisa fornecer o schema para ativar.</p>
+  <div class="hl amber" style="margin-top:10px"><p>⚠️ Precisa ativar a ferramenta de Busca na Web no console: <code>console.anthropic.com/settings/privacy</code></p></div></div>
+  <div class="card">
+    <h3>Configuração mínima</h3>
+    <pre>web_search_schema = {
+    <span class="s">"type"</span>: <span class="s">"web_search_20250305"</span>,
+    <span class="s">"name"</span>: <span class="s">"web_search"</span>,
+    <span class="s">"max_uses"</span>: <span class="n">5</span>  <span class="c"># limite de buscas por conversa</span>
+}</pre>
+    <p style="margin-top:8px">O campo <code>max_uses</code> evita buscas excessivas — Claude pode fazer buscas encadeadas com base nos resultados anteriores.</p>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que a busca web é diferente do editor de texto em termos de "quem executa"? Compare as duas built-ins.</div>
+    <div class="recall-hint">↓ pense onde a operação fisicamente acontece</div>
+    <div class="recall-a"><strong>Editor de texto</strong>: Claude fornece o schema, mas <em>você</em> implementa e executa no seu filesystem. <strong>Busca web</strong>: Claude fornece o schema E executa <em>nos servidores da Anthropic</em> — você nem precisa de código de implementação. Por isso aparecem blocos <code>ServerToolUseBlock</code> (executado no servidor) em vez do <code>tool_use</code> tradicional.</div>
+  </div>
+
+  <div class="card">
+    <h3>Tipos de blocos na resposta</h3>
+    <div class="block-row"><span class="block-badge" style="background:rgba(52,211,153,0.1);color:var(--green)">text</span><p style="font-size:13px">Explicação do Claude sobre o que está buscando</p></div>
+    <div class="block-row"><span class="block-badge" style="background:rgba(167,139,250,0.1);color:var(--purple)">ServerToolUseBlock</span><p style="font-size:13px">A query exata que Claude usou para pesquisar</p></div>
+    <div class="block-row"><span class="block-badge" style="background:rgba(56,189,248,0.1);color:var(--accent)">WebSearchToolResultBlock</span><p style="font-size:13px">Resultados da busca</p></div>
+    <div class="block-row"><span class="block-badge" style="background:rgba(251,191,36,0.1);color:var(--amber)">WebSearchResultBlock</span><p style="font-size:13px">Resultados individuais com títulos e URLs</p></div>
+    <div class="block-row"><span class="block-badge" style="background:rgba(244,114,182,0.1);color:var(--pink)">citation</span><p style="font-size:13px">Texto específico que suporta as afirmações, com URL da fonte</p></div>
+  </div>
+  <div class="card">
+    <h3>Restringir domínios para fontes confiáveis</h3>
+    <pre>web_search_schema = {
+    <span class="s">"type"</span>: <span class="s">"web_search_20250305"</span>,
+    <span class="s">"name"</span>: <span class="s">"web_search"</span>,
+    <span class="s">"max_uses"</span>: <span class="n">5</span>,
+    <span class="s">"allowed_domains"</span>: [<span class="s">"nih.gov"</span>]  <span class="c"># só busca no PubMed/NIH</span>
+}</pre>
+    <div class="hl green"><p>Para conteúdo médico ou científico, restringir a domínios como <code>nih.gov</code> garante fontes baseadas em evidências, não blogs aleatórios.</p></div>
+  </div>
+  <div class="card">
+    <h3>Melhor para</h3>
+    <div class="g2">
+      <div class="mini"><ul><li>Acontecimentos atuais e recentes</li><li>Verificação de fatos</li></ul></div>
+      <div class="mini"><ul><li>Informações especializadas não no treinamento</li><li>Pesquisas que exigem dados atualizados</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- 11: QUIZ -->
+<div class="screen" id="s11">
+  <div class="card">
+    <h2>🎮 Quiz Interativo</h2>
+    <p>Responda as perguntas para testar o que você aprendeu sobre uso de ferramentas. Errar faz parte de fixar.</p>
+  </div>
+  <div class="quiz-progress">
+    <div class="qp-text">Pergunta <span id="qNow">1</span> / <span id="qTotal">10</span></div>
+    <div class="qp-bar"><div class="qp-fill" id="qFill"></div></div>
+    <div class="qp-text">Acertos: <span class="qp-score" id="qScore">0</span></div>
+  </div>
+  <div id="quizArea"></div>
+</div>
+
+<!-- 12: FLASHCARDS -->
+<div class="screen" id="s12">
+  <div class="card"><h2>🃏 Flashcards de Revisão</h2><p>Clique para revelar cada resposta.</p>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="nbtn" onclick="expandAll(true)">Revelar todas</button>
+      <button class="nbtn" onclick="expandAll(false)">Ocultar todas</button>
+    </div>
+  </div>
+  <div id="flashcards"></div>
+</div>
+
+<script>
+const allScreens=document.querySelectorAll('.screen'),allLinks=document.querySelectorAll('.nav a');
+function show(i,el){allScreens.forEach(s=>s.classList.remove('on'));allLinks.forEach(a=>a.classList.remove('active'));document.getElementById('s'+i).classList.add('on');if(el)el.classList.add('active');else allLinks[i].classList.add('active');window.scrollTo(0,0);}
+function showN(i){show(i);}
+allLinks.forEach((a,i)=>{a.addEventListener('click',e=>{e.preventDefault();show(i,a);});});
+function applyHash(){var m=location.hash.match(/^#s(\d+)$/);if(m)show(parseInt(m[1]));}
+window.addEventListener('hashchange',applyHash);applyHash();
+
+const cards=[
+  ["O que são ferramentas (tools) no Claude?","Funções Python que seu servidor executa quando Claude decide que precisa de informações externas para responder ao usuário. Permitem acesso a dados em tempo real, APIs e sistemas externos."],
+  ["Quais são as 4 etapas do fluxo de uso de ferramentas?","1) App envia pergunta + schemas das ferramentas. 2) Claude retorna bloco tool_use solicitando dados. 3) Servidor executa a função. 4) Servidor envia tool_result de volta; Claude gera a resposta final."],
+  ["Quais são as 3 boas práticas para funções de ferramentas?","1) Nomes descritivos (função e parâmetros). 2) Validar entradas e lançar erros claros. 3) Fornecer mensagens de erro significativas — Claude pode ver os erros e tentar novamente com parâmetros corrigidos."],
+  ["Quais são as 3 partes de um schema de ferramenta?","name (nome descritivo), description (o que faz, quando usar, o que retorna — 3-4 frases), input_schema (JSON Schema descrevendo cada parâmetro)."],
+  ["Por que a description do schema é tão importante?","Claude usa a description para decidir quando chamar a ferramenta. Uma boa description explica o que a ferramenta faz, quando usar e o que retorna."],
+  ["O que é uma mensagem multi-block?","Quando Claude usa uma ferramenta, a resposta contém múltiplos blocos: um bloco 'text' (explicação) e um bloco 'tool_use' (instrução para chamar a função com os parâmetros e um ID único)."],
+  ["Como preservar corretamente uma mensagem multi-block no histórico?","Usar response.content (toda a lista de blocos), não response.content[0].text. Perder o bloco tool_use quebra o contexto da conversa."],
+  ["Qual a estrutura do bloco tool_result?","type: 'tool_result', tool_use_id (deve bater com o ID do bloco tool_use), content (string — geralmente via json.dumps — OU lista de blocos como text/image), is_error (True se erro)."],
+  ["Como detectar se Claude quer usar mais uma ferramenta?","Verificar response.stop_reason == 'tool_use'. Se for 'end_turn', Claude tem a resposta final e o loop deve encerrar."],
+  ["Por que sempre incluir os schemas na chamada final?","Claude precisa dos schemas para entender as referências de ferramentas no histórico da conversa, mesmo que não vá mais fazer chamadas."],
+  ["Qual o padrão de 4 passos para adicionar uma nova ferramenta?","1) Criar a função de implementação. 2) Definir o schema JSON. 3) Adicionar o schema à lista em run_conversation. 4) Adicionar um elif em run_tool."],
+  ["O que é input_json_delta no streaming de ferramentas?","Subtipo de content_block_delta que contém o campo partial_json (fragmento atual do JSON dos argumentos da ferramenta). É o evento real do protocolo SSE da API. O campo snapshot (JSON acumulado completo) NÃO vem no evento bruto — é uma conveniência do helper client.messages.stream() do SDK Python."],
+  ["Qual a diferença entre streaming padrão e fine-grained para ferramentas?","Padrão: API bufferiza fragmentos, valida pares chave-valor completos antes de enviar (mais seguro, mais lento). Fine-grained: envia imediatamente sem validação (mais rápido, mas pode receber JSON inválido)."],
+  ["Na ferramenta built-in de editor de texto, o que Claude fornece vs o que você fornece?","Claude fornece o schema completo (sabe como solicitar operações). Você fornece a implementação das funções que realmente executam as operações no sistema de arquivos."],
+  ["Como restringir a busca web a fontes confiáveis?","Usar o campo allowed_domains no schema: {\"allowed_domains\": [\"nih.gov\"]}. Assim Claude só busca nos domínios especificados."],
+  ["O que o campo max_uses faz na ferramenta de busca web?","Limita o número de buscas que Claude pode realizar por conversa, evitando chamadas excessivas à API (Claude pode encadear buscas com base em resultados anteriores)."],
+  ["Como a função run_tool escalável funciona?","Mapeia nomes de ferramentas para suas implementações via if/elif. Isso permite adicionar novas ferramentas sem modificar a lógica central do loop de conversa."],
+];
+
+const fc=document.getElementById('flashcards');
+cards.forEach(([q,a],i)=>{
+  const d=document.createElement('div');d.className='fc';
+  d.innerHTML=`<div class="fq">${q}</div><div class="fh">↓ clique para ver a resposta</div><div class="fa" id="fa${i}">${a}</div>`;
+  d.onclick=()=>{const ans=document.getElementById('fa'+i);ans.classList.toggle('open');d.classList.toggle('open');d.querySelector('.fh').style.display=ans.classList.contains('open')?'none':'block';};
+  fc.appendChild(d);
+});
+function expandAll(open){
+  document.querySelectorAll('.fa').forEach(a=>{open?a.classList.add('open'):a.classList.remove('open');});
+  document.querySelectorAll('.fc').forEach(c=>{open?c.classList.add('open'):c.classList.remove('open');});
+  document.querySelectorAll('.fh').forEach(h=>{h.style.display=open?'none':'block';});
+}
+
+/* QUIZ */
+const quizQuestions=[
+  {
+    q:"No fluxo de uso de ferramentas, quem decide chamar uma ferramenta e quem executa a função?",
+    opts:[
+      "O servidor decide e o servidor executa",
+      "Claude decide e o servidor executa",
+      "Claude decide e a Anthropic executa em todos os casos",
+      "O usuário decide e Claude executa"
+    ],
+    correct:1,
+    why:"Claude analisa a pergunta e retorna um bloco tool_use solicitando a chamada; é o seu servidor que de fato executa a função e devolve o resultado como tool_result."
+  },
+  {
+    q:"Por que as funções de ferramenta devem lançar erros com mensagens claras em vez de retornar None silenciosamente?",
+    opts:[
+      "Para reduzir o consumo de tokens",
+      "Porque a API rejeita retornos None",
+      "Porque Claude lê o erro e tenta corrigir os parâmetros na próxima chamada",
+      "Para que o usuário final veja o erro"
+    ],
+    correct:2,
+    why:"Mensagens de erro explícitas funcionam como instruções: Claude vê 'date_format cannot be empty' e tenta de novo com um valor válido. Um None silencioso vira lixo no contexto."
+  },
+  {
+    q:"Quais são as 3 partes obrigatórias de um schema de ferramenta?",
+    opts:[
+      "type, properties, required",
+      "name, description, input_schema",
+      "function, args, returns",
+      "id, params, output"
+    ],
+    correct:1,
+    why:"name identifica a função, description explica o que faz e quando usar (3-4 frases), e input_schema descreve os parâmetros. As outras opções confundem com componentes internos do JSON Schema."
+  },
+  {
+    q:"Por que a description do schema é mais crítica do que parece?",
+    opts:[
+      "Porque ela é exibida no console do Anthropic",
+      "Porque ela define o tipo de retorno da função",
+      "Porque Claude a usa para decidir QUANDO chamar a ferramenta",
+      "Porque ela é obrigatória para validação JSON"
+    ],
+    correct:2,
+    why:"A description é o critério de seleção do Claude. Sem explicar 'quando usar', Claude pode chamar a ferramenta na hora errada — ou não chamar quando deveria."
+  },
+  {
+    q:"Qual é o jeito CERTO de adicionar uma resposta com tool_use ao histórico?",
+    opts:[
+      "messages.append({'role':'assistant','content':response.content[0].text})",
+      "messages.append({'role':'user','content':response.content})",
+      "messages.append({'role':'assistant','content':response.content})",
+      "messages.append({'role':'tool','content':response.content})"
+    ],
+    correct:2,
+    why:"Você precisa preservar a lista inteira de blocos (response.content) com role 'assistant'. Pegar só o primeiro .text perde o bloco tool_use, e usar role 'user' ou 'tool' não existe nessa API."
+  },
+  {
+    q:"O bloco tool_result deve ser enviado com qual role?",
+    opts:[
+      "assistant",
+      "tool",
+      "system",
+      "user"
+    ],
+    correct:3,
+    why:"Tudo que vem 'de fora do modelo' entra como user — incluindo resultados de ferramentas. Claude só fala como assistant; entradas de qualquer fonte (humano ou tool result) são user."
+  },
+  {
+    q:"Como saber, no loop de conversa, que Claude terminou e não vai mais chamar ferramentas?",
+    opts:[
+      "Quando response.content estiver vazio",
+      "Quando response.stop_reason for diferente de 'tool_use' (ex: 'end_turn')",
+      "Quando uma exceção for lançada",
+      "Após exatamente 3 iterações"
+    ],
+    correct:1,
+    why:"stop_reason == 'tool_use' significa 'preciso executar mais ferramentas'; qualquer outro valor (como 'end_turn') significa que Claude já tem a resposta final e o loop deve quebrar."
+  },
+  {
+    q:"Por que a chamada FINAL (sem tool_use) ainda precisa receber a lista de tools?",
+    opts:[
+      "Porque a API exige tools em toda chamada",
+      "Para Claude entender as referências de ferramentas presentes no histórico",
+      "Para que Claude possa chamar mais ferramentas",
+      "Por causa de billing"
+    ],
+    correct:1,
+    why:"O histórico contém blocos tool_use e tool_result que referenciam schemas. Sem os schemas na chamada, Claude não consegue interpretar o histórico e a API pode rejeitar a requisição."
+  },
+  {
+    q:"No exemplo do lembrete (177 dias para 2050), por que Claude precisa chamar DUAS ferramentas em sequência?",
+    opts:[
+      "Para economizar tokens",
+      "Porque set_reminder não calcula datas — ele precisa receber a data exata, calculada por add_duration_to_datetime",
+      "Para validar a entrada do usuário",
+      "Porque Claude sempre chama 2 ferramentas por padrão"
+    ],
+    correct:1,
+    why:"set_reminder espera uma data já calculada como entrada. Como Claude não calcula datas com precisão sozinho, ele primeiro chama add_duration_to_datetime e usa essa saída como entrada da próxima ferramenta — encadeamento natural."
+  },
+  {
+    q:"Qual a diferença entre o streaming PADRÃO e o FINE-GRAINED para ferramentas?",
+    opts:[
+      "Padrão é mais rápido; fine-grained é mais lento",
+      "Padrão bufferiza e valida pares chave-valor; fine-grained envia tudo imediatamente sem validação",
+      "Fine-grained não suporta JSON",
+      "Eles são equivalentes na prática"
+    ],
+    correct:1,
+    why:"O padrão segura cada campo até estar válido (daí os 'atrasos seguidos de rajadas'). Fine-grained envia cada fragmento na hora — UX melhor, mas o JSON pode chegar parcial/inválido e exige try/except."
+  },
+  {
+    q:"No editor de texto built-in, qual é a divisão de responsabilidades?",
+    opts:[
+      "Você fornece o schema e Claude executa as operações de arquivo",
+      "Anthropic faz tudo nos servidores deles",
+      "Claude fornece o schema; você implementa as operações reais no filesystem",
+      "Tanto o schema quanto a implementação são fornecidos pela Anthropic"
+    ],
+    correct:2,
+    why:"Em built-ins como o editor, Claude já sabe a forma da chamada (schema), mas a execução real (ler/escrever arquivos no SEU disco) é responsabilidade sua — só você tem permissões e contexto local."
+  },
+  {
+    q:"Na busca web built-in, o que o campo allowed_domains faz?",
+    opts:[
+      "Aumenta a velocidade da busca",
+      "Restringe a busca para apenas os domínios listados (ex: só nih.gov)",
+      "Bloqueia domínios maliciosos automaticamente",
+      "Define quais domínios podem chamar a API"
+    ],
+    correct:1,
+    why:"allowed_domains é uma whitelist: Claude só pode buscar nesses domínios. Útil para conteúdo médico/científico onde você quer evitar blogs aleatórios e garantir fontes confiáveis."
+  },
+  {
+    q:"O que o campo tool_use_id no bloco tool_result precisa conter?",
+    opts:[
+      "Um UUID gerado por você no servidor",
+      "O nome da ferramenta executada",
+      "O mesmo id que veio no bloco tool_use original do Claude",
+      "Um timestamp da execução"
+    ],
+    correct:2,
+    why:"O tool_result tem que carregar o id exato do tool_use correspondente — é assim que Claude liga 'esta resposta pertence àquela chamada'. Inventar um id ou usar o nome da função quebra o pareamento e a API rejeita."
+  },
+  {
+    q:"Qual é a forma correta de sinalizar para Claude que a execução de uma ferramenta falhou?",
+    opts:[
+      "Omitir o bloco tool_result e seguir adiante",
+      "Enviar tool_result com is_error:true e a mensagem de erro no content",
+      "Mudar o role da mensagem para 'system'",
+      "Lançar uma exceção HTTP 500 na resposta da API"
+    ],
+    correct:1,
+    why:"O próprio bloco tool_result aceita is_error:true; assim Claude entende que aquela tentativa falhou, lê a mensagem do content e decide se tenta de novo com outros parâmetros ou explica o problema ao usuário. Omitir o bloco quebra o pareamento com o tool_use."
+  },
+  {
+    q:"Para que serve o parâmetro tool_choice na chamada da API?",
+    opts:[
+      "Listar quais ferramentas o usuário tem permissão de ver",
+      "Forçar o comportamento de seleção: 'auto', 'any', 'tool' (específica) ou 'none'",
+      "Definir a ordem em que as ferramentas serão executadas no servidor",
+      "Escolher entre streaming padrão e fine-grained"
+    ],
+    correct:1,
+    why:"tool_choice controla COMO Claude decide: 'auto' deixa Claude escolher (padrão), 'any' obriga a chamar alguma ferramenta, 'tool' força uma específica pelo nome, e 'none' desativa o uso de ferramentas mesmo com schemas presentes."
+  }
+];
+
+function shuffleArr(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function buildActiveQ(){
+  return shuffleArr(quizQuestions).map(q=>{
+    const indexed=q.opts.map((opt,i)=>({opt,isCorrect:i===q.correct}));
+    const shuffled=shuffleArr(indexed);
+    return {q:q.q,opts:shuffled.map(x=>x.opt),correct:shuffled.findIndex(x=>x.isCorrect),why:q.why};
+  });
+}
+let activeQ=buildActiveQ();
+let qIdx=0,qScore=0;
+const quizArea=document.getElementById('quizArea');
+document.getElementById('qTotal').textContent=activeQ.length;
+
+function renderQuiz(){
+  if(qIdx>=activeQ.length){renderResult();return;}
+  const q=activeQ[qIdx];
+  document.getElementById('qNow').textContent=qIdx+1;
+  document.getElementById('qFill').style.width=((qIdx)/activeQ.length*100)+'%';
+  const letters=['A','B','C','D'];
+  quizArea.innerHTML=`
+    <div class="quiz-card">
+      <div class="quiz-num">Pergunta ${qIdx+1}</div>
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-opts">
+        ${q.opts.map((o,i)=>`<button class="quiz-opt" data-i="${i}"><span class="quiz-opt-letter">${letters[i]}</span><span>${o}</span></button>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="qFeedback"></div>
+      <div class="quiz-actions">
+        <div></div>
+        <button class="quiz-next" id="qNext" disabled>${qIdx===activeQ.length-1?'Ver resultado':'Próxima →'}</button>
+      </div>
+    </div>
+  `;
+  const opts=quizArea.querySelectorAll('.quiz-opt');
+  const feedback=document.getElementById('qFeedback');
+  const nextBtn=document.getElementById('qNext');
+  opts.forEach(opt=>{
+    opt.addEventListener('click',()=>{
+      const chosen=parseInt(opt.dataset.i);
+      const correct=q.correct;
+      opts.forEach(o=>o.classList.add('disabled'));
+      opts[correct].classList.add('correct');
+      if(chosen===correct){
+        qScore++;
+        feedback.className='quiz-feedback show ok';
+        feedback.innerHTML='<strong>✓ Certo!</strong> '+q.why;
+      }else{
+        opt.classList.add('wrong');
+        feedback.className='quiz-feedback show no';
+        feedback.innerHTML='<strong>✗ Quase.</strong> A correta é <strong>'+letters[correct]+'</strong>. '+q.why;
+      }
+      document.getElementById('qScore').textContent=qScore;
+      nextBtn.disabled=false;
+    });
+  });
+  nextBtn.addEventListener('click',()=>{qIdx++;renderQuiz();});
+}
+
+function renderResult(){
+  document.getElementById('qFill').style.width='100%';
+  const pct=Math.round(qScore/activeQ.length*100);
+  let msg;
+  if(pct===100)msg='🏆 Impecável! Conteúdo dominado.';
+  else if(pct>=80)msg='🔥 Muito bem! Você fixou o essencial.';
+  else if(pct>=60)msg='👍 Bom! Vale revisar os pontos que escapou.';
+  else if(pct>=40)msg='📚 Mediano — recomendo reler antes de tentar de novo.';
+  else msg='🌱 Vamos com calma — releia o material e volte aqui.';
+  quizArea.innerHTML=`
+    <div class="quiz-card quiz-result">
+      <div class="quiz-result-score">${qScore}/${activeQ.length}</div>
+      <div class="quiz-result-label">${pct}% de acertos</div>
+      <div class="quiz-result-msg">${msg}</div>
+      <button class="quiz-next" onclick="restartQuiz()">↻ Tentar novamente</button>
+    </div>
+  `;
+}
+
+function restartQuiz(){qIdx=0;qScore=0;activeQ=buildActiveQ();document.getElementById('qScore').textContent='0';renderQuiz();}
+
+renderQuiz();
+</script>
+</body>
+</html>

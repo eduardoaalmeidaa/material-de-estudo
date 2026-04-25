@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia de Estudos — Claude API</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f11;
+    --surface: #18181c;
+    --surface2: #1e1e24;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8e6f0;
+    --text2: #9b97ab;
+    --text3: #5e5a6e;
+    --accent: #7c6af7;
+    --accent2: #a89bf9;
+    --green: #3ecf8e;
+    --amber: #f5a623;
+    --red: #f06060;
+    --blue: #60a5f5;
+    --pink: #f07aaa;
+    --teal: #2dd4bf;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  /* NAV */
+  .top-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,15,17,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex; align-items: center; gap: 0; overflow-x: auto;
+  }
+  .top-nav a {
+    display: flex; align-items: center; gap: 6px;
+    padding: 14px 14px;
+    font-size: 12.5px; font-weight: 400;
+    color: var(--text3);
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color .15s, border-color .15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .top-nav a:hover { color: var(--text2); }
+  .top-nav a.active { color: var(--accent2); border-bottom-color: var(--accent); }
+  .top-nav .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 14px;
+    color: var(--text); padding-right: 20px;
+    border-right: 1px solid var(--border);
+    margin-right: 8px; white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+  /* SCREENS */
+  .screen { display: none; padding: 2rem 1.5rem; max-width: 860px; margin: 0 auto; }
+  .screen.on { display: block; }
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 14px;
+  }
+  .card:hover { border-color: var(--border2); }
+  h1 { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 6px; }
+  h2 { font-family: 'Syne', sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 10px; }
+  h3 { font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--text); }
+  p { font-size: 14px; color: var(--text2); }
+  ul { padding-left: 1.2rem; }
+  li { font-size: 14px; color: var(--text2); margin-bottom: 4px; }
+  strong { color: var(--text); font-weight: 500; }
+  code {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: rgba(124,106,247,0.12);
+    color: var(--accent2);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  pre {
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    line-height: 1.7;
+    margin: 10px 0;
+    color: #c5bef5;
+  }
+  pre .c { color: var(--text3); } /* comment */
+  pre .k { color: var(--accent2); } /* keyword */
+  pre .s { color: var(--green); } /* string */
+  pre .n { color: var(--blue); } /* name */
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    font-size: 11px; font-weight: 500;
+    padding: 2px 9px;
+    border-radius: 20px;
+    margin-right: 4px; margin-bottom: 4px;
+  }
+  .tag.purple { background: rgba(124,106,247,0.15); color: var(--accent2); border: 1px solid rgba(124,106,247,0.25); }
+  .tag.green  { background: rgba(62,207,142,0.12); color: var(--green); border: 1px solid rgba(62,207,142,0.2); }
+  .tag.amber  { background: rgba(245,166,35,0.12); color: var(--amber); border: 1px solid rgba(245,166,35,0.2); }
+  .tag.red    { background: rgba(240,96,96,0.12); color: var(--red); border: 1px solid rgba(240,96,96,0.2); }
+  .tag.blue   { background: rgba(96,165,245,0.12); color: var(--blue); border: 1px solid rgba(96,165,245,0.2); }
+  /* HIGHLIGHT */
+  .hl {
+    border-left: 3px solid var(--accent);
+    background: rgba(124,106,247,0.07);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    margin: 10px 0;
+  }
+  .hl p { color: var(--text); font-size: 13px; }
+  .hl.warn { border-left-color: var(--amber); background: rgba(245,166,35,0.07); }
+  .hl.warn p { color: var(--amber); }
+  .hl.good { border-left-color: var(--green); background: rgba(62,207,142,0.07); }
+  .hl.good p { color: var(--green); }
+  /* GRID */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .mini {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .mini h4 { font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--text); }
+  .mini p, .mini li { font-size: 12.5px; }
+  /* STEPS */
+  .step { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+  .sn {
+    min-width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0;
+    font-family: 'Syne', sans-serif;
+  }
+  .sn.v { background: rgba(124,106,247,0.2); color: var(--accent2); }
+  .sn.g { background: rgba(62,207,142,0.15); color: var(--green); }
+  .sn.a { background: rgba(245,166,35,0.15); color: var(--amber); }
+  .sn.b { background: rgba(96,165,245,0.15); color: var(--blue); }
+  .step-text { font-size: 14px; color: var(--text2); padding-top: 3px; }
+  /* TEMP BAR */
+  .tbar { height: 8px; border-radius: 4px; background: linear-gradient(90deg,#60a5f5,#3ecf8e,#f5a623,#f06060); margin-bottom: 6px; }
+  .tlbl { display: flex; justify-content: space-between; font-size: 11px; color: var(--text3); margin-bottom: 14px; }
+  /* EVENTS */
+  .ev-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .ev-row:last-child { border-bottom: none; }
+  .ev-badge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 5px; min-width: 150px; text-align: center; font-family: 'DM Mono', monospace; }
+  /* FLASHCARDS */
+  .fc { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 8px; cursor: pointer; transition: border-color .15s; }
+  .fc:hover { border-color: rgba(124,106,247,0.35); }
+  .fc .fq { font-size: 14px; font-weight: 500; color: var(--text); }
+  .fc .fh { font-size: 11px; color: var(--text3); margin-top: 5px; }
+  .fc .fa { font-size: 13.5px; color: var(--text2); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: none; line-height: 1.65; }
+  .fc .fa.open { display: block; }
+  /* OVERVIEW SVG NODES */
+  .ov-node { cursor: pointer; }
+  .ov-node rect { transition: opacity .15s; }
+  .ov-node:hover rect { opacity: 0.8; }
+  /* SCORE */
+  .score-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .score-row:last-child { border-bottom: none; }
+
+  /* TL;DR PRA FIXAR */
+  .tldr { background: linear-gradient(135deg, rgba(124,106,247,0.10), rgba(240,122,170,0.06)); border: 1px solid rgba(124,106,247,0.25); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; position: relative; overflow: hidden; }
+  .tldr::before { content: ''; position: absolute; left: 0; top: 0; width: 4px; height: 100%; background: linear-gradient(180deg, var(--accent), var(--pink)); }
+  .tldr-label { display: inline-flex; align-items: center; gap: 6px; font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent2); margin-bottom: 8px; }
+  .tldr-label::before { content: '🎯'; font-size: 13px; }
+  .tldr h3 { font-size: 15px; color: var(--text); margin-bottom: 8px; font-weight: 600; }
+  .tldr ul { padding-left: 1.1rem; margin: 0; }
+  .tldr li { font-size: 13px; color: var(--text); margin-bottom: 6px; line-height: 1.55; }
+  .tldr li::marker { color: var(--accent); }
+  .tldr li strong { color: var(--accent2); font-weight: 600; }
+
+  /* INLINE QUIZ — recall ativo */
+  .recall { background: var(--surface2); border: 1px solid rgba(45,212,191,0.25); border-radius: 11px; padding: 13px 16px; margin: 14px 0; cursor: pointer; transition: all .15s; position: relative; }
+  .recall:hover { border-color: rgba(45,212,191,0.5); background: #1d2530; }
+  .recall-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .recall-icon { width: 22px; height: 22px; border-radius: 50%; background: rgba(45,212,191,0.15); color: var(--teal); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .recall-label { font-family: 'Syne', sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); }
+  .recall-q { font-size: 13.5px; color: var(--text); font-weight: 500; line-height: 1.5; }
+  .recall-a { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(45,212,191,0.25); font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .recall.open .recall-a { display: block; }
+  .recall-hint { font-size: 11px; color: var(--text3); margin-top: 6px; }
+  .recall.open .recall-hint { display: none; }
+
+  /* QUIZ MODE */
+  .quiz-progress { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 14px; }
+  .qp-bar { flex: 1; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+  .qp-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--pink)); border-radius: 4px; transition: width .4s ease; width: 0%; }
+  .qp-text { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2); white-space: nowrap; }
+  .qp-score { font-family: 'Syne', sans-serif; font-weight: 600; color: var(--accent2); }
+
+  .quiz-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; margin-bottom: 14px; }
+  .quiz-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+  .quiz-q { font-size: 16px; color: var(--text); font-weight: 500; line-height: 1.5; margin-bottom: 14px; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: all .15s; font-size: 13.5px; color: var(--text2); display: flex; align-items: center; gap: 10px; text-align: left; }
+  .quiz-opt:hover { border-color: var(--border2); background: #25232e; color: var(--text); }
+  .quiz-opt-letter { width: 24px; height: 24px; border-radius: 6px; background: var(--bg); color: var(--text3); display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 600; flex-shrink: 0; transition: all .15s; }
+  .quiz-opt:hover .quiz-opt-letter { background: rgba(124,106,247,0.15); color: var(--accent2); }
+  .quiz-opt.correct { border-color: rgba(62,207,142,0.5); background: rgba(62,207,142,0.08); color: var(--text); }
+  .quiz-opt.correct .quiz-opt-letter { background: rgba(62,207,142,0.2); color: var(--green); }
+  .quiz-opt.wrong { border-color: rgba(240,96,96,0.5); background: rgba(240,96,96,0.08); color: var(--text); }
+  .quiz-opt.wrong .quiz-opt-letter { background: rgba(240,96,96,0.2); color: var(--red); }
+  .quiz-opt.disabled { cursor: default; pointer-events: none; opacity: 0.55; }
+  .quiz-feedback { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 13px; line-height: 1.6; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: rgba(62,207,142,0.08); border: 1px solid rgba(62,207,142,0.3); color: #86efac; }
+  .quiz-feedback.no { background: rgba(240,96,96,0.06); border: 1px solid rgba(240,96,96,0.3); color: #fca5a5; }
+  .quiz-feedback strong { color: inherit; font-weight: 600; }
+  .quiz-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
+  .quiz-next { padding: 9px 18px; font-size: 13px; font-weight: 500; background: var(--accent); color: #1a1230; border: none; border-radius: 8px; cursor: pointer; font-family: 'Syne', sans-serif; transition: all .15s; }
+  .quiz-next:hover { background: var(--accent2); }
+  .quiz-next:disabled { background: var(--surface2); color: var(--text3); cursor: not-allowed; }
+
+  .quiz-result { text-align: center; padding: 2rem 1.5rem; }
+  .quiz-result-score { font-family: 'Syne', sans-serif; font-size: 56px; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 8px; line-height: 1; }
+  .quiz-result-label { color: var(--text2); font-size: 14px; margin-bottom: 18px; }
+  .quiz-result-msg { color: var(--text); font-size: 15px; font-weight: 500; margin-bottom: 18px; }
+
+  @media(max-width:600px) { .g2,.g3 { grid-template-columns: 1fr; } .screen { padding: 1.25rem 1rem; } }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <span class="logo">Claude API</span>
+  <a href="#" class="active" onclick="show(0,this)">🗺 Visão Geral</a>
+  <a href="#" onclick="show(1,this)">💬 Stateless</a>
+  <a href="#" onclick="show(2,this)">🔄 Ciclo</a>
+  <a href="#" onclick="show(3,this)">🔑 Chave</a>
+  <a href="#" onclick="show(4,this)">🚀 1ª Req.</a>
+  <a href="#" onclick="show(5,this)">🎭 System</a>
+  <a href="#" onclick="show(6,this)">🌡 Temp.</a>
+  <a href="#" onclick="show(7,this)">📡 Stream</a>
+  <a href="#" onclick="show(8,this)">🧩 JSON</a>
+  <a href="#" onclick="show(9,this)">🎮 Quiz</a>
+  <a href="#" onclick="show(10,this)">🃏 Cards</a>
+</nav>
+
+<!-- 0: OVERVIEW -->
+<div class="screen on" id="s0">
+  <div class="card">
+    <h1>Acessando Claude com a API</h1>
+    <p>Guia completo de estudos. Clique nos tópicos acima ou nos nós do mapa abaixo.</p>
+    <div style="margin-top:1.5rem">
+      <svg width="100%" viewBox="0 0 780 440" style="font-family:'DM Sans',sans-serif">
+        <!-- Centro -->
+        <rect x="285" y="188" width="210" height="58" rx="12" fill="rgba(124,106,247,0.15)" stroke="rgba(124,106,247,0.4)" stroke-width="1"/>
+        <text x="390" y="210" text-anchor="middle" font-size="14" font-weight="600" fill="#a89bf9" font-family="Syne,sans-serif">Claude API</text>
+        <text x="390" y="230" text-anchor="middle" font-size="11" fill="#7c6af7">Anthropic SDK / HTTP</text>
+        <!-- Left nodes -->
+        <g class="ov-node" onclick="showN(1)">
+          <rect x="20" y="30" width="140" height="48" rx="9" fill="rgba(245,166,35,0.1)" stroke="rgba(245,166,35,0.3)" stroke-width="1"/>
+          <text x="90" y="50" text-anchor="middle" font-size="12" font-weight="500" fill="#f5a623">💬 Stateless</text>
+          <text x="90" y="68" text-anchor="middle" font-size="10" fill="rgba(245,166,35,0.6)">Histórico manual</text>
+        </g>
+        <g class="ov-node" onclick="showN(2)">
+          <rect x="20" y="120" width="140" height="48" rx="9" fill="rgba(96,165,245,0.1)" stroke="rgba(96,165,245,0.3)" stroke-width="1"/>
+          <text x="90" y="140" text-anchor="middle" font-size="12" font-weight="500" fill="#60a5f5">🔄 Ciclo de Req.</text>
+          <text x="90" y="158" text-anchor="middle" font-size="10" fill="rgba(96,165,245,0.6)">5 etapas</text>
+        </g>
+        <g class="ov-node" onclick="showN(3)">
+          <rect x="20" y="210" width="140" height="48" rx="9" fill="rgba(62,207,142,0.1)" stroke="rgba(62,207,142,0.3)" stroke-width="1"/>
+          <text x="90" y="230" text-anchor="middle" font-size="12" font-weight="500" fill="#3ecf8e">🔑 Chave de API</text>
+          <text x="90" y="248" text-anchor="middle" font-size="10" fill="rgba(62,207,142,0.6)">console.anthropic.com</text>
+        </g>
+        <g class="ov-node" onclick="showN(4)">
+          <rect x="20" y="300" width="140" height="48" rx="9" fill="rgba(124,106,247,0.1)" stroke="rgba(124,106,247,0.3)" stroke-width="1"/>
+          <text x="90" y="320" text-anchor="middle" font-size="12" font-weight="500" fill="#a89bf9">🚀 1ª Requisição</text>
+          <text x="90" y="338" text-anchor="middle" font-size="10" fill="rgba(124,106,247,0.6)">model, max_tokens, msgs</text>
+        </g>
+        <!-- Right nodes -->
+        <g class="ov-node" onclick="showN(5)">
+          <rect x="620" y="30" width="145" height="48" rx="9" fill="rgba(240,122,170,0.1)" stroke="rgba(240,122,170,0.3)" stroke-width="1"/>
+          <text x="693" y="50" text-anchor="middle" font-size="12" font-weight="500" fill="#f07aaa">🎭 System Prompt</text>
+          <text x="693" y="68" text-anchor="middle" font-size="10" fill="rgba(240,122,170,0.6)">Personalização</text>
+        </g>
+        <g class="ov-node" onclick="showN(6)">
+          <rect x="620" y="120" width="145" height="48" rx="9" fill="rgba(240,96,96,0.1)" stroke="rgba(240,96,96,0.3)" stroke-width="1"/>
+          <text x="693" y="140" text-anchor="middle" font-size="12" font-weight="500" fill="#f06060">🌡 Temperatura</text>
+          <text x="693" y="158" text-anchor="middle" font-size="10" fill="rgba(240,96,96,0.6)">0.0 → 1.0 criatividade</text>
+        </g>
+        <g class="ov-node" onclick="showN(7)">
+          <rect x="620" y="210" width="145" height="48" rx="9" fill="rgba(45,212,191,0.1)" stroke="rgba(45,212,191,0.3)" stroke-width="1"/>
+          <text x="693" y="230" text-anchor="middle" font-size="12" font-weight="500" fill="#2dd4bf">📡 Streaming</text>
+          <text x="693" y="248" text-anchor="middle" font-size="10" fill="rgba(45,212,191,0.6)">Tokens em tempo real</text>
+        </g>
+        <g class="ov-node" onclick="showN(8)">
+          <rect x="620" y="300" width="145" height="48" rx="9" fill="rgba(62,207,142,0.1)" stroke="rgba(62,207,142,0.3)" stroke-width="1"/>
+          <text x="693" y="320" text-anchor="middle" font-size="12" font-weight="500" fill="#3ecf8e">🧩 Saída JSON</text>
+          <text x="693" y="338" text-anchor="middle" font-size="10" fill="rgba(62,207,142,0.6)">Prefill + Stop seq.</text>
+        </g>
+        <!-- Connectors left -->
+        <line x1="160" y1="54" x2="283" y2="205" stroke="rgba(245,166,35,0.25)" stroke-width="1"/>
+        <line x1="160" y1="144" x2="283" y2="210" stroke="rgba(96,165,245,0.25)" stroke-width="1"/>
+        <line x1="160" y1="234" x2="283" y2="215" stroke="rgba(62,207,142,0.25)" stroke-width="1"/>
+        <line x1="160" y1="324" x2="283" y2="220" stroke="rgba(124,106,247,0.25)" stroke-width="1"/>
+        <!-- Connectors right -->
+        <line x1="618" y1="54" x2="497" y2="205" stroke="rgba(240,122,170,0.25)" stroke-width="1"/>
+        <line x1="618" y1="144" x2="497" y2="210" stroke="rgba(240,96,96,0.25)" stroke-width="1"/>
+        <line x1="618" y1="234" x2="497" y2="215" stroke="rgba(45,212,191,0.25)" stroke-width="1"/>
+        <line x1="618" y1="324" x2="497" y2="220" stroke="rgba(62,207,142,0.25)" stroke-width="1"/>
+      </svg>
+    </div>
+  </div>
+  <div class="hl">
+    <p>👆 Clique em qualquer nó do mapa para estudar aquele tópico, ou use os botões no menu superior.</p>
+  </div>
+</div>
+
+<!-- 1: STATELESS -->
+<div class="screen" id="s1">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — stateless</div>
+    <ul>
+      <li>Claude <strong>não tem memória</strong> entre chamadas — cada requisição é independente</li>
+      <li>Para conversar de verdade, mantenha uma <strong>lista de mensagens</strong> e reenvie o histórico inteiro</li>
+      <li>Inclua tanto mensagens do <strong>usuário</strong> quanto do <strong>assistente</strong> no histórico</li>
+      <li>Esquecer de adicionar a resposta do Claude ao histórico = ele "perde o fio" na próxima troca</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>💬 Conversas Stateless</h2>
+    <span class="tag amber">Conceito chave</span>
+    <div class="hl warn" style="margin-top:12px">
+      <p>Claude <strong>não lembra de nada</strong> entre chamadas. Cada requisição é completamente independente.</p>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <h3>❌ Sem histórico</h3>
+      <pre>User: "O que é computação quântica?"
+Claude: [boa resposta]
+
+User: "Escreva outra frase"
+Claude: ???
+<span class="c"># Não sabe sobre o quê!</span></pre>
+    </div>
+    <div class="card">
+      <h3>✅ Com histórico completo</h3>
+      <ul>
+        <li>Manter <code>lista de mensagens</code> no código</li>
+        <li>Enviar <strong>todo o histórico</strong> a cada chamada</li>
+        <li>Incluir msgs do usuário <strong>e</strong> do assistente</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que enviar só a nova pergunta do usuário (sem o histórico) faz Claude "perder o fio" da conversa?</div>
+    <div class="recall-hint">↓ tente lembrar antes de clicar</div>
+    <div class="recall-a">Porque a API é <strong>stateless</strong>: a Anthropic não guarda nenhum estado entre chamadas. Se você manda só a nova pergunta, Claude vê uma conversa de uma única mensagem isolada — sem nenhuma referência às trocas anteriores. O contexto vive <strong>no seu código</strong>, não no servidor.</div>
+  </div>
+
+  <div class="card">
+    <h3>Fluxo correto para múltiplas trocas</h3>
+    <div class="step"><div class="sn b">1</div><div class="step-text">Envie a mensagem inicial do usuário</div></div>
+    <div class="step"><div class="sn v">2</div><div class="step-text">Receba a resposta do Claude</div></div>
+    <div class="step"><div class="sn g">3</div><div class="step-text">Adicione a resposta ao histórico como <code>"role": "assistant"</code></div></div>
+    <div class="step"><div class="sn a">4</div><div class="step-text">Adicione nova pergunta do usuário</div></div>
+    <div class="step"><div class="sn b">5</div><div class="step-text">Envie <strong>TODO o histórico</strong> novamente</div></div>
+  </div>
+  <div class="card">
+    <h3>Funções auxiliares</h3>
+    <pre><span class="k">def</span> <span class="n">add_user_message</span>(messages, text):
+    messages.append({<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: text})
+
+<span class="k">def</span> <span class="n">add_assistant_message</span>(messages, text):
+    messages.append({<span class="s">"role"</span>: <span class="s">"assistant"</span>, <span class="s">"content"</span>: text})
+
+<span class="k">def</span> <span class="n">chat</span>(messages):
+    message = client.messages.create(
+        model=model, max_tokens=<span class="n">1000</span>, messages=messages
+    )
+    <span class="k">return</span> message.content[<span class="n">0</span>].text
+
+<span class="c"># Uso correto:</span>
+messages = []
+add_user_message(messages, <span class="s">"O que é computação quântica?"</span>)
+answer = chat(messages)
+add_assistant_message(messages, answer)   <span class="c"># ← não esqueça!</span>
+add_user_message(messages, <span class="s">"Escreva outra frase"</span>)
+final = chat(messages)                    <span class="c"># agora Claude entende!</span></pre>
+  </div>
+</div>
+
+<!-- 2: CICLO -->
+<div class="screen" id="s2">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — ciclo de requisição</div>
+    <ul>
+      <li>São <strong>5 etapas</strong>: cliente → seu servidor → API Anthropic → modelo → resposta de volta</li>
+      <li>O frontend <strong>nunca</strong> chama a Anthropic direto — sempre passa pelo seu servidor</li>
+      <li>O processamento interno tem 4 fases: <strong>tokenização → embedding → contextualização → geração</strong></li>
+      <li>Claude para de gerar por 3 motivos: limite de <code>max_tokens</code>, fim natural, ou <code>stop_sequence</code></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>🔄 Ciclo de Vida de uma Requisição</h2>
+    <p>Do clique do usuário até a resposta aparecer na tela — 5 etapas.</p>
+  </div>
+  <div class="card">
+    <div class="step"><div class="sn b">1</div><div class="step-text"><strong>Solicitação ao servidor</strong> — App cliente → SEU servidor (nunca direto à Anthropic)</div></div>
+    <div class="step"><div class="sn v">2</div><div class="step-text"><strong>Solicitação à API Anthropic</strong> — Seu servidor → Anthropic, com chave secreta</div></div>
+    <div class="step"><div class="sn g">3</div><div class="step-text"><strong>Processamento do modelo</strong> — Tokenização → Embedding → Contextualização → Geração</div></div>
+    <div class="step"><div class="sn a">4</div><div class="step-text"><strong>Resposta ao servidor</strong> — API retorna texto + tokens usados + motivo de parada</div></div>
+    <div class="step"><div class="sn b">5</div><div class="step-text"><strong>Resposta ao cliente</strong> — Seu servidor encaminha o texto ao frontend</div></div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Reescreva o ciclo das 5 etapas em uma frase só, em ordem — sem olhar acima.</div>
+    <div class="recall-hint">↓ tente lembrar antes de clicar</div>
+    <div class="recall-a">Cliente envia ao <strong>seu servidor</strong> → seu servidor chama a <strong>API Anthropic</strong> com a chave → o <strong>modelo processa</strong> (tokeniza, embeda, contextualiza, gera) → API <strong>devolve a resposta</strong> ao seu servidor → servidor <strong>encaminha ao cliente</strong>.</div>
+  </div>
+
+  <div class="card">
+    <h3>⚠️ Por que NUNCA chamar direto do cliente?</h3>
+    <div class="hl warn"><p>Expor chave de API no frontend = qualquer pessoa pode roubá-la e fazer requisições no seu nome.</p></div>
+  </div>
+  <div class="card">
+    <h3>🧠 Processamento interno do Claude</h3>
+    <div class="g2">
+      <div class="mini"><h4>1. Tokenização</h4><p>Texto → partes menores (tokens). ~1 token por palavra.</p></div>
+      <div class="mini"><h4>2. Embedding</h4><p>Token → vetor numérico com todos os seus significados possíveis.</p></div>
+      <div class="mini"><h4>3. Contextualização</h4><p>Refina o significado com base nas palavras ao redor.</p></div>
+      <div class="mini"><h4>4. Geração</h4><p>Calcula probabilidades para próxima palavra + aleatoriedade controlada.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quando Claude para de gerar?</h3>
+    <ul>
+      <li>Atingiu o limite de <code>max_tokens</code></li>
+      <li>Gerou token de fim de sequência (resposta natural completa)</li>
+      <li>Encontrou uma <code>stop_sequence</code> definida por você</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 3: CHAVE -->
+<div class="screen" id="s3">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — chave de API</div>
+    <ul>
+      <li>Gere a chave em <code>console.anthropic.com</code> — ela aparece <strong>uma única vez</strong></li>
+      <li>Perdeu? Tem que <strong>deletar e criar uma nova</strong> — a Anthropic não te mostra de novo</li>
+      <li>Guarde em um arquivo <code>.env</code> e carregue com <code>load_dotenv()</code></li>
+      <li>Adicione <code>.env</code> ao <strong><code>.gitignore</code></strong> antes de qualquer commit</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>🔑 Obtendo sua Chave de API</h2>
+    <p>5 passos no console da Anthropic.</p>
+  </div>
+  <div class="card">
+    <div class="step"><div class="sn b">1</div><div class="step-text">Acesse <code>console.anthropic.com</code> e faça login</div></div>
+    <div class="step"><div class="sn v">2</div><div class="step-text">Clique em <strong>"Obter chaves de API"</strong> (canto superior direito)</div></div>
+    <div class="step"><div class="sn g">3</div><div class="step-text">Clique em <strong>"Criar chave"</strong></div></div>
+    <div class="step"><div class="sn a">4</div><div class="step-text">Escolha workspace <strong>"Padrão"</strong> e dê um nome (ex: "Curso Antrópico")</div></div>
+    <div class="step"><div class="sn b">5</div><div class="step-text">Copie a chave — ela aparece <strong>UMA SÓ VEZ!</strong></div></div>
+    <div class="hl warn" style="margin-top:10px"><p>⚠️ Se fechar sem copiar: delete a chave antiga e crie uma nova.</p></div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que colocar a chave dentro do código (hardcoded) é pior do que usar um <code>.env</code>, mesmo que o repositório seja "privado"?</div>
+    <div class="recall-hint">↓ tente lembrar antes de clicar</div>
+    <div class="recall-a">Repositórios "privados" viram públicos por engano (fork, mudança de visibilidade, vazamento). Hardcoded também aparece no <strong>histórico do git para sempre</strong> — mesmo apagando depois. O <code>.env</code> + <code>.gitignore</code> mantém o segredo <strong>fora do versionamento</strong> desde o começo, e separa configuração de código.</div>
+  </div>
+
+  <div class="card">
+    <h3>🔐 Guardando com segurança</h3>
+    <pre><span class="c"># Arquivo .env (NUNCA commitar no git)</span>
+ANTHROPIC_API_KEY=<span class="s">"sk-ant-..."</span></pre>
+    <pre><span class="k">from</span> dotenv <span class="k">import</span> load_dotenv
+load_dotenv()
+<span class="k">from</span> anthropic <span class="k">import</span> Anthropic
+
+client = Anthropic()  <span class="c"># lê automaticamente do .env</span></pre>
+    <div class="hl"><p>Sempre adicione <code>.env</code> ao <code>.gitignore</code>!</p></div>
+  </div>
+</div>
+
+<!-- 4: PRIMEIRA REQ -->
+<div class="screen" id="s4">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — primeira requisição</div>
+    <ul>
+      <li>Use <code>client.messages.create()</code> com 3 parâmetros obrigatórios: <strong>model, max_tokens, messages</strong></li>
+      <li><code>messages</code> é uma <strong>lista de dicts</strong> com <code>role</code> ("user" ou "assistant") e <code>content</code></li>
+      <li><code>max_tokens</code> é um <strong>limite</strong>, não um alvo — Claude para se atingir, não tenta chegar lá</li>
+      <li>O texto da resposta sai em <code>message.content[0].text</code></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>🚀 Primeira Requisição</h2>
+  </div>
+  <div class="card">
+    <h3>Setup</h3>
+    <pre>%pip install anthropic python-dotenv
+
+<span class="k">from</span> dotenv <span class="k">import</span> load_dotenv
+load_dotenv()
+<span class="k">from</span> anthropic <span class="k">import</span> Anthropic
+
+client = Anthropic()
+model = <span class="s">"claude-sonnet-4-0"</span></pre>
+  </div>
+  <div class="card">
+    <h3>Os 3 parâmetros obrigatórios</h3>
+    <div class="g3">
+      <div class="mini"><h4>model</h4><p>Nome do modelo Claude a usar.</p></div>
+      <div class="mini"><h4>max_tokens</h4><p>Limite de segurança. Claude para ao atingir.</p></div>
+      <div class="mini"><h4>messages</h4><p>Lista com <code>role</code> e <code>content</code>.</p></div>
+    </div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Qual a diferença prática entre tratar <code>max_tokens</code> como "limite" vs "alvo"? Se eu colocar 4000, Claude vai sempre gerar perto disso?</div>
+    <div class="recall-hint">↓ tente lembrar antes de clicar</div>
+    <div class="recall-a">Não. <code>max_tokens</code> é um <strong>teto</strong>, não uma meta. Claude gera o que for natural para a resposta e <strong>para sozinho</strong> quando termina; só corta no limite se ainda não tiver acabado. Colocar 4000 numa pergunta simples vai gerar 30 tokens — o limite só importa para evitar respostas absurdamente longas (e custos).</div>
+  </div>
+
+  <div class="card">
+    <h3>Exemplo completo</h3>
+    <pre>message = client.messages.create(
+    model=model,
+    max_tokens=<span class="n">1000</span>,
+    messages=[
+        {
+            <span class="s">"role"</span>: <span class="s">"user"</span>,
+            <span class="s">"content"</span>: <span class="s">"O que é computação quântica? Em uma frase."</span>
+        }
+    ]
+)
+
+<span class="c"># Extrair o texto:</span>
+print(message.content[<span class="n">0</span>].text)</pre>
+  </div>
+  <div class="card">
+    <h3>Estrutura das mensagens</h3>
+    <div class="g2">
+      <div class="mini"><h4>Usuário</h4><pre style="margin:0">{<span class="s">"role"</span>: <span class="s">"user"</span>,
+ <span class="s">"content"</span>: <span class="s">"pergunta"</span>}</pre></div>
+      <div class="mini"><h4>Assistente</h4><pre style="margin:0">{<span class="s">"role"</span>: <span class="s">"assistant"</span>,
+ <span class="s">"content"</span>: <span class="s">"resposta"</span>}</pre></div>
+    </div>
+  </div>
+</div>
+
+<!-- 5: SYSTEM PROMPT -->
+<div class="screen" id="s5">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — system prompt</div>
+    <ul>
+      <li>Define <strong>persona, tom e regras de comportamento</strong> de Claude para o caso de uso</li>
+      <li>Vai em um <strong>parâmetro separado</strong> (<code>system="..."</code>), <strong>fora</strong> da lista <code>messages</code></li>
+      <li>O SDK <strong>tolera</strong> <code>system=None</code> (trata como "não enviado"), mas o padrão <code>if system:</code> mantém o request <strong>explícito</strong> e previsível — útil sobretudo se for montar o corpo HTTP cruamente</li>
+      <li>Mesma pergunta, sem vs com system prompt, gera respostas radicalmente diferentes</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>🎭 System Prompts</h2>
+    <p>Moldam o tom, estilo e comportamento de Claude para o seu caso de uso.</p>
+  </div>
+  <div class="card">
+    <h3>Sem vs Com system prompt</h3>
+    <div class="g2">
+      <div class="mini">
+        <h4 style="color:var(--red)">❌ Sem system prompt</h4>
+        <p style="margin-bottom:6px">Aluno: "Como resolvo 5x + 2 = 3?"</p>
+        <p>Claude: "x = 0.2. Subtraia 2 de ambos os lados, depois divida por 5."</p>
+        <p style="font-size:11px;color:var(--text3);margin-top:5px">Dá a resposta diretamente.</p>
+      </div>
+      <div class="mini">
+        <h4 style="color:var(--green)">✅ Com system prompt</h4>
+        <p style="margin-bottom:6px">Aluno: "Como resolvo 5x + 2 = 3?"</p>
+        <p>Claude: "Qual você acha que seria um bom primeiro passo para isolar o x?"</p>
+        <p style="font-size:11px;color:var(--text3);margin-top:5px">Guia o aluno a pensar.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que NÃO basta colocar a instrução de persona ("Você é um tutor paciente...") como mais uma mensagem <code>"role": "user"</code>? Qual a vantagem real do parâmetro <code>system</code>?</div>
+    <div class="recall-hint">↓ tente lembrar antes de clicar</div>
+    <div class="recall-a">O <code>system</code> tem <strong>peso especial</strong>: Claude o trata como diretiva persistente que rege todas as respostas, e ele fica claramente separado da conversa. Misturar com <code>user</code> faz a instrução parecer "só mais uma fala", facilita o usuário sobrescrevê-la, e polui o histórico — o <code>system</code> mantém o comando <strong>fora do diálogo</strong> e sempre ativo.</div>
+  </div>
+
+  <div class="card">
+    <h3>Implementação</h3>
+    <pre>system_prompt = <span class="s">"""
+You are a patient math tutor.
+Do not directly answer a student's questions.
+Guide them to a solution step by step.
+"""</span>
+
+client.messages.create(
+    model=model,
+    messages=messages,
+    max_tokens=<span class="n">1000</span>,
+    system=system_prompt   <span class="c"># ← parâmetro separado!</span>
+)</pre>
+  </div>
+  <div class="card">
+    <h3>Função de chat flexível</h3>
+    <pre><span class="k">def</span> <span class="n">chat</span>(messages, system=<span class="k">None</span>):
+    params = {
+        <span class="s">"model"</span>: model,
+        <span class="s">"max_tokens"</span>: <span class="n">1000</span>,
+        <span class="s">"messages"</span>: messages,
+    }
+    <span class="k">if</span> system:              <span class="c"># ← estilo explícito: só envia 'system' quando há valor</span>
+        params[<span class="s">"system"</span>] = system
+    <span class="k">return</span> client.messages.create(**params).content[<span class="n">0</span>].text</pre>
+    <div class="hl warn" style="margin-top:10px"><p>O SDK do Claude aceita <code>system=None</code> (trata como "não fornecido" via sentinela <code>NotGiven</code>), então não dá erro. Mesmo assim, o padrão <code>if system:</code> é recomendado por clareza e previsibilidade — e vira obrigatório se você montar o corpo HTTP cru, onde uma chave <code>"system": null</code> seria rejeitada pela API.</p></div>
+  </div>
+</div>
+
+<!-- 6: TEMPERATURA -->
+<div class="screen" id="s6">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — temperatura</div>
+    <ul>
+      <li>Vai de <code>0.0</code> (determinístico) a <code>1.0</code> (criativo) — controla <strong>aleatoriedade</strong> da escolha do próximo token</li>
+      <li><strong>Baixa (0.0–0.3)</strong>: código, fatos, extração — você quer consistência</li>
+      <li><strong>Alta (0.8–1.0)</strong>: brainstorm, escrita criativa — você quer variedade</li>
+      <li>Temperatura alta <em>aumenta a chance</em> de variação, mas <strong>não garante</strong> respostas diferentes</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>🌡 Temperatura</h2>
+    <p>Controla criatividade vs previsibilidade. Valor entre <code>0.0</code> e <code>1.0</code>.</p>
+  </div>
+  <div class="card">
+    <div class="tbar"></div>
+    <div class="tlbl"><span>0.0 — Determinístico</span><span>0.5 — Balanceado</span><span>1.0 — Criativo</span></div>
+    <div class="g3">
+      <div class="mini">
+        <h4 style="color:var(--blue)">🧊 Baixa (0.0–0.3)</h4>
+        <ul><li>Código / debugging</li><li>Respostas factuais</li><li>Extração de dados</li><li>Moderação</li></ul>
+      </div>
+      <div class="mini">
+        <h4 style="color:var(--amber)">⚖️ Média (0.4–0.7)</h4>
+        <ul><li>Resumos</li><li>Conteúdo educacional</li><li>Resolução de problemas</li><li>Escrita guiada</li></ul>
+      </div>
+      <div class="mini">
+        <h4 style="color:var(--red)">🔥 Alta (0.8–1.0)</h4>
+        <ul><li>Brainstorming</li><li>Escrita criativa</li><li>Marketing / ideias</li><li>Geração de humor</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que extração de CNPJ de um documento PDF deve usar temperatura próxima de 0, e não 0.7?</div>
+    <div class="recall-hint">↓ tente lembrar antes de clicar</div>
+    <div class="recall-a">Extração é uma tarefa <strong>determinística</strong>: existe uma resposta certa (o CNPJ literal). Temperatura alta introduz aleatoriedade na escolha de tokens — o modelo pode "alucinar" dígitos parecidos, reformatar, ou inventar um CNPJ plausível. Com 0.0, ele escolhe sempre o token de maior probabilidade, dando a <strong>mesma saída fiel</strong> a cada execução.</div>
+  </div>
+
+  <div class="card">
+    <h3>Implementação</h3>
+    <pre><span class="k">def</span> <span class="n">chat</span>(messages, system=<span class="k">None</span>, temperature=<span class="n">1.0</span>):
+    params = {
+        <span class="s">"model"</span>: model,
+        <span class="s">"max_tokens"</span>: <span class="n">1000</span>,
+        <span class="s">"messages"</span>: messages,
+        <span class="s">"temperature"</span>: temperature    <span class="c"># ← adicione aqui</span>
+    }
+    <span class="k">if</span> system:
+        params[<span class="s">"system"</span>] = system
+    <span class="k">return</span> client.messages.create(**params).content[<span class="n">0</span>].text
+
+<span class="c"># Exemplos:</span>
+factual  = chat(messages, temperature=<span class="n">0.0</span>)   <span class="c"># sempre previsível</span>
+creative = chat(messages, temperature=<span class="n">1.0</span>)   <span class="c"># varia bastante</span></pre>
+  </div>
+  <div class="hl" style="padding:12px 16px">
+    <p>💡 Temperatura alta aumenta a <em>probabilidade</em> de respostas diferentes — não garante. Claude pode repetir mesmo em 1.0.</p>
+  </div>
+</div>
+
+<!-- 7: STREAMING -->
+<div class="screen" id="s7">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — streaming</div>
+    <ul>
+      <li>Streaming entrega o texto <strong>aos pedaços</strong>, em vez de esperar a resposta inteira</li>
+      <li>O evento que carrega texto é <code>content_block_delta</code> — é nele que você renderiza</li>
+      <li>O atalho <code>stream.text_stream</code> filtra automaticamente: <strong>só te entrega o texto</strong></li>
+      <li>Use <code>stream.get_final_message()</code> ao final para pegar a mensagem completa (e salvar)</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>📡 Streaming de Respostas</h2>
+    <p>Usuário vê o texto aparecer aos poucos, em vez de esperar 10–30s pela resposta completa.</p>
+  </div>
+  <div class="card">
+    <h3>Tipos de eventos</h3>
+    <div class="ev-row"><span class="ev-badge" style="background:rgba(96,165,245,0.15);color:#60a5f5">message_start</span><span style="font-size:13px;color:var(--text2)">Nova mensagem sendo iniciada</span></div>
+    <div class="ev-row"><span class="ev-badge" style="background:rgba(124,106,247,0.15);color:#a89bf9">content_block_start</span><span style="font-size:13px;color:var(--text2)">Início de um bloco de conteúdo</span></div>
+    <div class="ev-row"><span class="ev-badge" style="background:rgba(245,166,35,0.15);color:#f5a623">content_block_delta ⭐</span><span style="font-size:13px;color:var(--text2)">Fragmento de texto gerado (exiba isso!)</span></div>
+    <div class="ev-row"><span class="ev-badge" style="background:rgba(62,207,142,0.15);color:#3ecf8e">content_block_stop</span><span style="font-size:13px;color:var(--text2)">Bloco de conteúdo concluído</span></div>
+    <div class="ev-row"><span class="ev-badge" style="background:rgba(240,96,96,0.15);color:#f06060">message_stop</span><span style="font-size:13px;color:var(--text2)">Fim da mensagem completa</span></div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Qual a diferença prática entre iterar sobre <code>stream</code> diretamente vs iterar sobre <code>stream.text_stream</code>? Quando você escolheria um e quando o outro?</div>
+    <div class="recall-hint">↓ tente lembrar antes de clicar</div>
+    <div class="recall-a">Iterar em <code>stream</code> entrega <strong>todos os eventos brutos</strong> (<code>message_start</code>, <code>content_block_delta</code>, <code>content_block_stop</code>...) — você precisa filtrar manualmente. Já <code>stream.text_stream</code> <strong>já filtra</strong> e te dá só os pedaços de texto. Use <code>text_stream</code> para renderizar texto ao usuário; use o stream cru se precisa <strong>reagir a eventos de controle</strong> (logging, métricas, sinais de início/fim).</div>
+  </div>
+
+  <div class="card">
+    <h3>Versão simplificada (recomendada)</h3>
+    <pre><span class="k">with</span> client.messages.stream(
+    model=model, max_tokens=<span class="n">1000</span>, messages=messages
+) <span class="k">as</span> stream:
+    <span class="k">for</span> text <span class="k">in</span> stream.text_stream:
+        print(text, end=<span class="s">""</span>)  <span class="c"># exibe cada fragmento</span>
+
+    <span class="c"># Após o stream, pegar mensagem completa (para salvar):</span>
+    final = stream.get_final_message()</pre>
+    <div class="hl good" style="margin-top:8px"><p><code>stream.text_stream</code> filtra automaticamente — só entrega o texto, sem eventos de controle.</p></div>
+  </div>
+  <div class="card">
+    <h3>Ativação básica com eventos brutos</h3>
+    <pre>stream = client.messages.create(
+    model=model, max_tokens=<span class="n">1000</span>,
+    messages=messages,
+    stream=<span class="k">True</span>   <span class="c"># ← ativa streaming</span>
+)
+<span class="k">for</span> event <span class="k">in</span> stream:
+    print(event)  <span class="c"># vê todos os eventos</span></pre>
+  </div>
+</div>
+
+<!-- 8: JSON -->
+<div class="screen" id="s8">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — JSON limpo</div>
+    <ul>
+      <li>Use <strong>prefill</strong>: adicione <code>"```json"</code> como mensagem do <strong>assistente</strong> no histórico</li>
+      <li>Use <strong>stop_sequence</strong> <code>["```"]</code> para Claude parar antes de fechar o bloco</li>
+      <li>Resultado: <strong>JSON puro</strong>, sem texto introdutório nem formatação Markdown</li>
+      <li>A técnica funciona para <strong>qualquer formato</strong>: Python, CSV, listas — não só JSON</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>🧩 Saída Estruturada (JSON limpo)</h2>
+    <p>Técnica para obter dados estruturados sem texto explicativo ao redor.</p>
+  </div>
+  <div class="card">
+    <h3>O problema: Claude adiciona texto extra</h3>
+    <pre>User: <span class="s">"Gere uma regra EventBridge como JSON"</span>
+
+Claude: ```json
+{
+  <span class="s">"source"</span>: [<span class="s">"aws.ec2"</span>],
+  <span class="s">"detail-type"</span>: [<span class="s">"EC2 Instance State-change"</span>],
+  ...
+}
+```
+<span class="c">This rule captures EC2 instance state changes...</span></pre>
+    <p>O JSON está correto, mas veio com formatação Markdown e texto extra — dificulta o uso direto.</p>
+  </div>
+  <div class="card">
+    <h3>✅ Solução: Prefill + Stop Sequence</h3>
+    <pre>messages = []
+add_user_message(messages, <span class="s">"Gere uma regra EventBridge como JSON"</span>)
+add_assistant_message(messages, <span class="s">"```json"</span>)  <span class="c"># ← prefill!</span>
+
+text = chat(messages, stop_sequences=[<span class="s">"```"</span>])  <span class="c"># ← stop!</span>
+
+<span class="c"># Resultado: JSON limpo, sem nada mais</span></pre>
+    <div class="hl" style="margin-top:10px">
+      <p>Claude "acha" que já começou um bloco de código → continua só com o JSON → ao tentar fechar com ```, a stop_sequence para a geração.</p>
+    </div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que <strong>prefill sozinho</strong> (sem stop_sequence) ainda traria sujeira no fim da resposta? E por que <strong>stop_sequence sozinha</strong> (sem prefill) não resolve o problema do texto introdutório?</div>
+    <div class="recall-hint">↓ tente lembrar antes de clicar</div>
+    <div class="recall-a">Prefill <strong>só</strong>: Claude continua de <code>```json</code>, gera o JSON, mas depois fecha o bloco com <code>```</code> e <strong>continua</strong> escrevendo "This rule captures..." — você ainda precisa cortar manualmente. Stop_sequence <strong>só</strong>: sem prefill, Claude começa do zero — vai escrever "Claro! Aqui está o JSON: ```json{...}```" e parar no primeiro <code>```</code>... que é o de <strong>abertura</strong>, te dando string vazia. Os dois juntos: prefill <strong>elimina o texto introdutório</strong>, stop_sequence <strong>elimina o texto de fechamento</strong>.</div>
+  </div>
+
+  <div class="card">
+    <h3>Como funciona passo a passo</h3>
+    <div class="step"><div class="sn b">1</div><div class="step-text">Usuário pede o JSON</div></div>
+    <div class="step"><div class="sn v">2</div><div class="step-text">Você adiciona <code>"```json"</code> como prefill do assistente</div></div>
+    <div class="step"><div class="sn g">3</div><div class="step-text">Claude continua de onde "parou" — gera só o conteúdo JSON</div></div>
+    <div class="step"><div class="sn a">4</div><div class="step-text">Ao tentar fechar com <code>```</code>, a stop_sequence interrompe</div></div>
+    <div class="step"><div class="sn b">5</div><div class="step-text">Você tem JSON puro!</div></div>
+  </div>
+  <div class="card">
+    <h3>Limpar e parsear</h3>
+    <pre><span class="k">import</span> json
+clean_json = json.loads(text.strip())  <span class="c"># remove espaços extras</span></pre>
+    <p style="margin-top:8px">Funciona também para: código Python, listas, CSV — qualquer conteúdo formatado.</p>
+  </div>
+</div>
+
+<!-- 9: QUIZ -->
+<div class="screen" id="s9">
+  <div class="card">
+    <h2>🎮 Quiz Interativo</h2>
+    <p>Responda as perguntas para testar o que você aprendeu sobre a Claude API. Sem julgamento — errar é parte de fixar.</p>
+  </div>
+  <div class="quiz-progress">
+    <div class="qp-text">Pergunta <span id="qNow">1</span> / <span id="qTotal">10</span></div>
+    <div class="qp-bar"><div class="qp-fill" id="qFill"></div></div>
+    <div class="qp-text">Acertos: <span class="qp-score" id="qScore">0</span></div>
+  </div>
+  <div id="quizArea"></div>
+</div>
+
+<!-- 10: FLASHCARDS -->
+<div class="screen" id="s10">
+  <div class="card">
+    <h2>🃏 Flashcards de Revisão</h2>
+    <p>Clique em cada pergunta para revelar a resposta.</p>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button onclick="expandAll(true)" style="font-size:12px;padding:5px 12px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer">Revelar todas</button>
+      <button onclick="expandAll(false)" style="font-size:12px;padding:5px 12px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer">Ocultar todas</button>
+    </div>
+  </div>
+  <div id="flashcards"></div>
+</div>
+
+<script>
+const allScreens = document.querySelectorAll('.screen');
+const allLinks = document.querySelectorAll('.top-nav a');
+
+function show(i, el) {
+  allScreens.forEach(s => s.classList.remove('on'));
+  allLinks.forEach(a => a.classList.remove('active'));
+  document.getElementById('s'+i).classList.add('on');
+  if(el) el.classList.add('active');
+  else allLinks[i].classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function showN(i) {
+  show(i);
+}
+
+allLinks.forEach((a,i) => {
+  a.addEventListener('click', e => { e.preventDefault(); show(i,a); });
+});
+function applyHash(){var m=location.hash.match(/^#s(\d+)$/);if(m)show(parseInt(m[1]));}
+window.addEventListener('hashchange',applyHash);applyHash();
+
+// Flashcards
+const cards = [
+  ["O que significa Claude ser 'stateless'?", "Cada requisição à API é completamente independente. Claude não lembra de nada de chamadas anteriores — é como falar com alguém que tem amnésia total após cada resposta."],
+  ["Como manter contexto em conversas com múltiplas trocas?", "Manter uma lista de mensagens no código e enviar o histórico COMPLETO (usuário + assistente) a cada nova requisição."],
+  ["Por que nunca chamar a API Anthropic direto do cliente (frontend)?", "Isso exporia sua chave de API no código do cliente. Qualquer pessoa poderia extraí-la e fazer requisições não autorizadas no seu nome."],
+  ["Quais são os 3 parâmetros obrigatórios de client.messages.create()?", "model (nome do modelo), max_tokens (limite de segurança) e messages (lista de dicionários com role e content)."],
+  ["Para que serve o parâmetro max_tokens?", "É um limite de segurança — Claude para de gerar ao atingi-lo. Não é um alvo: Claude não tenta atingi-lo, apenas para se necessário."],
+  ["Onde o system prompt vai na chamada da API?", "No parâmetro system='...' separado, fora da lista messages. Boa prática: incluir condicionalmente (if system:) — o SDK tolera system=None, mas o padrão deixa o request mais explícito e previsível, especialmente ao montar o corpo HTTP cru."],
+  ["O que é temperatura e quais são os extremos?", "Valor entre 0.0 e 1.0 que controla criatividade. 0.0 = determinístico/previsível (código, fatos). 1.0 = criativo/variado (brainstorming, marketing)."],
+  ["Qual temperatura usar para geração de código e extração de dados?", "Baixa temperatura (0.0–0.3) para respostas consistentes e factuais."],
+  ["O que é streaming e qual o principal benefício?", "Enviar tokens à medida que são gerados, em vez de esperar a resposta completa. Elimina esperas de 10–30s — o usuário vê o texto aparecer palavra por palavra."],
+  ["Qual evento do stream contém o texto gerado?", "content_block_delta. A interface stream.text_stream filtra automaticamente apenas esses eventos, entregando só o texto."],
+  ["Como obter JSON limpo sem texto explicativo ao redor?", "Usar prefill (adicionar '```json' como mensagem do assistente) + stop_sequences=['```']. Claude completa só o JSON e para ao tentar fechar o bloco de código."],
+  ["Como extrair o texto de uma resposta da API?", "message.content[0].text — o texto fica no primeiro item da lista content do objeto de resposta."],
+  ["Quais são as 4 etapas de processamento interno do Claude?", "Tokenização (texto→tokens), Embedding (tokens→vetores numéricos), Contextualização (refinamento com contexto), Geração (escolha da próxima palavra por probabilidade)."],
+  ["Onde guardar a chave de API com segurança?", "Em um arquivo .env que nunca é commitado no git. Usar python-dotenv para carregar com load_dotenv(). Sempre adicione .env ao .gitignore."],
+  ["O que acontece se você fechar a janela sem copiar a chave de API?", "A chave é exibida apenas uma vez. Se fechar sem copiar, é necessário deletar a chave antiga e criar uma nova."],
+];
+
+const fc = document.getElementById('flashcards');
+cards.forEach(([q,a],i) => {
+  const d = document.createElement('div');
+  d.className = 'fc';
+  d.innerHTML = `<div class="fq">${q}</div><div class="fh">↓ clique para ver a resposta</div><div class="fa" id="fa${i}">${a}</div>`;
+  d.onclick = () => {
+    const ans = document.getElementById('fa'+i);
+    ans.classList.toggle('open');
+    d.querySelector('.fh').style.display = ans.classList.contains('open') ? 'none' : 'block';
+  };
+  fc.appendChild(d);
+});
+
+function expandAll(open) {
+  document.querySelectorAll('.fa').forEach(a => {
+    if(open) a.classList.add('open'); else a.classList.remove('open');
+  });
+  document.querySelectorAll('.fh').forEach(h => {
+    h.style.display = open ? 'none' : 'block';
+  });
+}
+
+/* QUIZ */
+const quizQuestions = [
+  {
+    q: "O que significa, na prática, Claude ser uma API 'stateless'?",
+    opts: [
+      "Que Claude esquece a conversa apenas após algumas horas de inatividade",
+      "Que cada requisição é independente — você precisa reenviar todo o histórico em cada chamada",
+      "Que a Anthropic guarda o histórico no servidor, mas você não pode editá-lo",
+      "Que o modelo não pode receber mensagens longas"
+    ],
+    correct: 1,
+    why: "Stateless = sem estado. A Anthropic não guarda nada entre chamadas. Para manter contexto, seu código mantém a lista de mensagens e a reenvia inteira a cada requisição."
+  },
+  {
+    q: "Você fez 3 perguntas em sequência mas Claude responde como se cada uma fosse a primeira. Qual o erro mais provável?",
+    opts: [
+      "A temperatura está muito alta",
+      "Faltou enviar o system prompt",
+      "Você não está acumulando o histórico de mensagens entre as chamadas",
+      "O modelo escolhido não suporta múltiplas trocas"
+    ],
+    correct: 2,
+    why: "Sintoma clássico de stateless mal tratado: cada chamada está indo só com a pergunta nova. A solução é manter uma lista messages e adicionar tanto a pergunta do usuário quanto a resposta do assistente antes da próxima chamada."
+  },
+  {
+    q: "Por que o frontend NUNCA deve chamar a API da Anthropic diretamente?",
+    opts: [
+      "Por causa de CORS — o navegador bloqueia",
+      "Porque expõe a chave de API no código do cliente, permitindo que qualquer um a roube",
+      "Porque o SDK só funciona em Python no servidor",
+      "Porque a Anthropic só aceita IPs de servidores"
+    ],
+    correct: 1,
+    why: "Toda chave embutida no frontend é trivialmente extraível (DevTools, view-source). Quem tiver a chave faz requisições no seu nome — e na sua conta. O fluxo correto é cliente → seu servidor → Anthropic."
+  },
+  {
+    q: "Quais são os 3 parâmetros OBRIGATÓRIOS de client.messages.create()?",
+    opts: [
+      "model, system, temperature",
+      "model, max_tokens, messages",
+      "api_key, messages, stream",
+      "model, prompt, max_tokens"
+    ],
+    correct: 1,
+    why: "São os três pilares: model (qual Claude usar), max_tokens (limite de segurança da resposta) e messages (a lista de turnos da conversa). Os outros, como system, temperature e stream, são opcionais."
+  },
+  {
+    q: "Você definiu max_tokens=4000 para uma pergunta simples ('quanto é 2+2?'). O que acontece?",
+    opts: [
+      "Claude vai gerar uma resposta de ~4000 tokens, alongando o conteúdo",
+      "Claude responde curto e para naturalmente — max_tokens é só um teto, não um alvo",
+      "A API retorna erro porque o limite é alto demais",
+      "A latência da resposta aumenta proporcionalmente"
+    ],
+    correct: 1,
+    why: "max_tokens é um TETO de segurança. Claude para sozinho ao terminar a resposta natural. O limite só corta se a resposta ainda não acabou ao atingi-lo."
+  },
+  {
+    q: "Onde o system prompt entra na chamada da API?",
+    opts: [
+      "Como primeira mensagem com role='system' dentro de messages",
+      "Como parâmetro separado system='...' fora da lista messages",
+      "Concatenado ao início da primeira mensagem do usuário",
+      "Em um header HTTP chamado X-System-Prompt"
+    ],
+    correct: 1,
+    why: "Diferente de outras APIs, na Anthropic o system é um parâmetro de topo (system='...'), separado de messages. Detalhe: o SDK tolera system=None (trata como 'não enviado'), mas é boa prática incluir condicionalmente para deixar o request explícito."
+  },
+  {
+    q: "Por que é recomendado usar o padrão 'if system: params[\"system\"] = system' em vez de passar system=None direto para client.messages.create()?",
+    opts: [
+      "Porque None equivale a string vazia e Claude reclama",
+      "Porque mantém o request explícito e previsível — só inclui o parâmetro quando há valor; o SDK até tolera system=None, mas o padrão evita ambiguidade e é necessário se você for montar o corpo HTTP cru",
+      "Porque o SDK converte None para 'null' e o JSON quebra",
+      "Porque None desativa silenciosamente o modelo"
+    ],
+    correct: 1,
+    why: "O SDK Python da Anthropic tolera system=None (usa o sentinela NotGiven internamente, tratando como 'não fornecido'), então não dá erro. Ainda assim, o padrão de montar um dict params e fazer params['system'] = system só quando system existir é recomendado: deixa o request explícito, evita enviar campos desnecessários e vira obrigatório se você for montar o corpo HTTP cruamente (onde 'system': null seria rejeitado)."
+  },
+  {
+    q: "Para extrair o CNPJ de um documento jurídico, qual temperatura é mais adequada?",
+    opts: [
+      "1.0, para Claude considerar várias possibilidades",
+      "0.7, para balancear precisão e flexibilidade",
+      "0.0–0.3, porque a tarefa é determinística e queremos a mesma saída sempre",
+      "Tanto faz, temperatura não afeta tarefas de extração"
+    ],
+    correct: 2,
+    why: "Extração tem resposta correta única. Temperatura alta introduz aleatoriedade — pode 'alucinar' dígitos parecidos. Com 0.0, o modelo escolhe o token de maior probabilidade, dando saída fiel e reproduzível."
+  },
+  {
+    q: "Você quer que o usuário veja a resposta surgindo aos poucos, sem esperar 20 segundos. Qual abordagem?",
+    opts: [
+      "Diminuir o max_tokens para a resposta ficar mais curta",
+      "Usar streaming — iterar sobre stream.text_stream para receber fragmentos em tempo real",
+      "Aumentar a temperatura, que acelera a geração",
+      "Quebrar a pergunta em várias chamadas pequenas"
+    ],
+    correct: 1,
+    why: "Streaming entrega tokens à medida que são gerados. O atalho stream.text_stream já filtra os eventos e te dá só os pedaços de texto, prontos para renderizar."
+  },
+  {
+    q: "Qual evento do stream contém o texto novo a ser exibido para o usuário?",
+    opts: [
+      "message_start",
+      "content_block_start",
+      "content_block_delta",
+      "message_stop"
+    ],
+    correct: 2,
+    why: "content_block_delta carrega cada fragmento de texto novo. Os outros eventos (message_start, content_block_start, message_stop) são marcadores estruturais — informativos, mas não trazem texto."
+  },
+  {
+    q: "Você quer JSON puro como saída, sem 'Aqui está o JSON:' antes nem texto explicativo depois. Qual técnica resolve?",
+    opts: [
+      "Prefill com '```json' como mensagem do assistente + stop_sequences=['```']",
+      "Aumentar a temperatura para 1.0 e pedir 'só JSON, por favor'",
+      "Setar max_tokens bem baixo para Claude não ter espaço de explicar",
+      "Trocar o modelo para um que não use Markdown"
+    ],
+    correct: 0,
+    why: "Prefill 'engana' Claude a continuar de dentro de um bloco de código (sem texto introdutório), e stop_sequence o interrompe ao tentar fechar o bloco (sem texto final). O resultado é JSON cru, pronto para json.loads()."
+  },
+  {
+    q: "Quais são as 4 fases internas do processamento de uma requisição pelo Claude?",
+    opts: [
+      "Validação → Tradução → Cache → Resposta",
+      "Tokenização → Embedding → Contextualização → Geração",
+      "Parse → Análise → Síntese → Render",
+      "Input → Hidden Layer → Output → Loss"
+    ],
+    correct: 1,
+    why: "Tokenização quebra o texto em tokens, embedding os converte em vetores numéricos, contextualização refina o significado com base nas palavras vizinhas, e geração escolhe o próximo token por probabilidade."
+  },
+  {
+    q: "Numa lista messages, quais valores de role são válidos para alimentar uma conversa multi-turno com Claude?",
+    opts: [
+      "'system' e 'user' apenas",
+      "'user' e 'assistant', alternados",
+      "'human', 'bot' e 'system'",
+      "'prompt' e 'completion'"
+    ],
+    correct: 1,
+    why: "Dentro de messages só existem dois papéis: 'user' (o que veio do usuário) e 'assistant' (respostas anteriores do Claude), alternando-se. O system prompt vai em parâmetro separado, fora de messages."
+  },
+  {
+    q: "Você quer fazer streaming em Python e ainda obter o objeto final com usage e stop_reason. Qual padrão funciona?",
+    opts: [
+      "Usar client.messages.create(stream=True) e ler stream.text_stream — o objeto final vem no último yield",
+      "Usar with client.messages.stream(...) as stream:, iterar sobre stream.text_stream e depois chamar stream.get_final_message()",
+      "Fazer duas chamadas: uma com stream=True e outra sem stream para pegar o usage",
+      "Não é possível: streaming descarta usage e stop_reason"
+    ],
+    correct: 1,
+    why: "O context manager messages.stream() entrega os deltas em tempo real via text_stream e, ao final, expõe o objeto consolidado com get_final_message() — incluindo usage (tokens consumidos) e stop_reason."
+  },
+  {
+    q: "Você fez prefill com '{' para forçar JSON, mas esqueceu o stop_sequences. O que tende a acontecer?",
+    opts: [
+      "Claude retorna apenas '{' e para imediatamente, gerando JSON vazio",
+      "A API rejeita a chamada porque prefill exige stop_sequences",
+      "Claude completa o JSON, mas pode continuar com texto explicativo depois do '}', exigindo parsing extra",
+      "O prefill é ignorado quando não há stop_sequences"
+    ],
+    correct: 2,
+    why: "O prefill faz Claude começar de dentro do JSON, eliminando o preâmbulo. Sem stop_sequences, porém, nada o impede de seguir escrevendo após fechar a estrutura. O par prefill + stop_sequences é o que garante saída limpa."
+  }
+];
+
+function shuffleArr(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function buildActiveQ(){
+  return shuffleArr(quizQuestions).map(q=>{
+    const indexed=q.opts.map((opt,i)=>({opt,isCorrect:i===q.correct}));
+    const shuffled=shuffleArr(indexed);
+    return {q:q.q,opts:shuffled.map(x=>x.opt),correct:shuffled.findIndex(x=>x.isCorrect),why:q.why};
+  });
+}
+let activeQ=buildActiveQ();
+let qIdx = 0, qScore = 0;
+const quizArea = document.getElementById('quizArea');
+document.getElementById('qTotal').textContent = activeQ.length;
+
+function renderQuiz() {
+  if(qIdx >= activeQ.length) { renderResult(); return; }
+  const q = activeQ[qIdx];
+  document.getElementById('qNow').textContent = qIdx+1;
+  document.getElementById('qFill').style.width = ((qIdx)/activeQ.length*100)+'%';
+  const letters = ['A','B','C','D'];
+  quizArea.innerHTML = `
+    <div class="quiz-card">
+      <div class="quiz-num">Pergunta ${qIdx+1}</div>
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-opts">
+        ${q.opts.map((o,i)=>`<button class="quiz-opt" data-i="${i}"><span class="quiz-opt-letter">${letters[i]}</span><span>${o}</span></button>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="qFeedback"></div>
+      <div class="quiz-actions">
+        <div></div>
+        <button class="quiz-next" id="qNext" disabled>${qIdx===activeQ.length-1?'Ver resultado':'Próxima →'}</button>
+      </div>
+    </div>
+  `;
+  const opts = quizArea.querySelectorAll('.quiz-opt');
+  const feedback = document.getElementById('qFeedback');
+  const nextBtn = document.getElementById('qNext');
+  opts.forEach(opt => {
+    opt.addEventListener('click', () => {
+      const chosen = parseInt(opt.dataset.i);
+      const correct = q.correct;
+      opts.forEach(o => o.classList.add('disabled'));
+      opts[correct].classList.add('correct');
+      if(chosen === correct) {
+        qScore++;
+        feedback.className = 'quiz-feedback show ok';
+        feedback.innerHTML = '<strong>✓ Certo!</strong> ' + q.why;
+      } else {
+        opt.classList.add('wrong');
+        feedback.className = 'quiz-feedback show no';
+        feedback.innerHTML = '<strong>✗ Quase.</strong> A correta é <strong>' + letters[correct] + '</strong>. ' + q.why;
+      }
+      document.getElementById('qScore').textContent = qScore;
+      nextBtn.disabled = false;
+    });
+  });
+  nextBtn.addEventListener('click', () => { qIdx++; renderQuiz(); });
+}
+
+function renderResult() {
+  document.getElementById('qFill').style.width = '100%';
+  const pct = Math.round(qScore/activeQ.length*100);
+  let msg;
+  if(pct === 100) msg = '🏆 Impecável! Conteúdo dominado.';
+  else if(pct >= 80) msg = '🔥 Muito bem! Você fixou o essencial.';
+  else if(pct >= 60) msg = '👍 Bom! Vale revisar os pontos que escapou.';
+  else if(pct >= 40) msg = '📚 Mediano — recomendo reler antes de tentar de novo.';
+  else msg = '🌱 Vamos com calma — releia o material e volte aqui.';
+  quizArea.innerHTML = `
+    <div class="quiz-card quiz-result">
+      <div class="quiz-result-score">${qScore}/${activeQ.length}</div>
+      <div class="quiz-result-label">${pct}% de acertos</div>
+      <div class="quiz-result-msg">${msg}</div>
+      <button class="quiz-next" onclick="restartQuiz()">↻ Tentar novamente</button>
+    </div>
+  `;
+}
+
+function restartQuiz(){qIdx=0;qScore=0;activeQ=buildActiveQ();document.getElementById('qScore').textContent='0';renderQuiz();}
+
+renderQuiz();
+</script>
+</body>
+</html>

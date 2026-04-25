@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Materiais de Estudo</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f11;
+    --surface: #18181c;
+    --surface2: #1e1e24;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8e6f0;
+    --text2: #9b97ab;
+    --text3: #5e5a6e;
+    --accent: #7c6af7;
+    --accent2: #a89bf9;
+    --green: #3ecf8e;
+    --amber: #f5a623;
+    --red: #f06060;
+    --blue: #60a5f5;
+    --pink: #f07aaa;
+    --teal: #2dd4bf;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 4rem 1.5rem 6rem;
+  }
+  header {
+    margin-bottom: 3.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 1rem;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+  h1 .accent { color: var(--accent2); }
+  .subtitle {
+    color: var(--text2);
+    font-size: 1.05rem;
+    max-width: 640px;
+  }
+
+  /* SECTION (menu colapsável) */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+  }
+  .section[open] { border-color: var(--border2); }
+  .section-summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 1.5rem 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: background 0.2s ease;
+  }
+  .section-summary::-webkit-details-marker { display: none; }
+  .section-summary:hover { background: var(--surface2); }
+  .section-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: var(--section-accent, var(--accent));
+    opacity: 0.15;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .section-icon::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 4px;
+    background: var(--section-accent, var(--accent));
+    opacity: 0.6;
+  }
+  .section-info { flex: 1; min-width: 0; }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .section-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+  .section-chevron {
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+  .section[open] .section-chevron {
+    transform: rotate(90deg);
+    color: var(--section-accent, var(--accent2));
+  }
+  .section-body {
+    padding: 0 1.75rem 1.75rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+  }
+
+  /* GRID + CARDS */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 1.25rem 1.25rem;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--card-accent, var(--accent));
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .card:hover {
+    border-color: var(--border2);
+    background: #23232a;
+    transform: translateY(-2px);
+  }
+  .card:hover::before { opacity: 1; }
+  .card-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--card-accent, var(--accent2));
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .card-desc {
+    color: var(--text2);
+    font-size: 0.88rem;
+    flex: 1;
+  }
+  .card-arrow {
+    margin-top: 0.4rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s ease, gap 0.2s ease;
+  }
+  .card:hover .card-arrow {
+    color: var(--card-accent, var(--accent2));
+    gap: 10px;
+  }
+
+  /* Placeholder de seção futura */
+  .section-placeholder {
+    border: 1px dashed var(--border2);
+    border-radius: 16px;
+    padding: 1.75rem;
+    text-align: center;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* FOOTER */
+  .site-footer {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text3);
+  }
+  .gh-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text2);
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    transition: all 0.2s ease;
+  }
+  .gh-link:hover {
+    color: var(--accent2);
+    border-color: var(--border2);
+    background: var(--surface);
+  }
+  .gh-link svg { flex-shrink: 0; }
+
+  /* SEARCH TRIGGER */
+  .search-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 1.5rem;
+    width: 100%;
+    max-width: 360px;
+  }
+  .search-trigger:hover {
+    border-color: var(--border2);
+    background: var(--surface2);
+    color: var(--text2);
+  }
+  .search-trigger .search-trigger-text { flex: 1; text-align: left; }
+  .search-trigger kbd {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 6px;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    color: var(--text3);
+  }
+
+  /* SEARCH MODAL */
+  .search-modal {
+    position: fixed; inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 12vh;
+  }
+  .search-modal.open { display: flex; }
+  .search-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(8, 8, 10, 0.7);
+    backdrop-filter: blur(4px);
+  }
+  .search-box {
+    position: relative;
+    width: min(640px, calc(100vw - 2rem));
+    max-height: 70vh;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .search-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-icon { font-size: 16px; opacity: 0.5; }
+  .search-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+  }
+  .search-input::placeholder { color: var(--text3); }
+  .search-input-wrap kbd {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text3);
+  }
+  .search-results {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 8px;
+  }
+  .search-results::-webkit-scrollbar { width: 6px; }
+  .search-results::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  .search-empty {
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--text3);
+    font-size: 13px;
+  }
+  .search-result {
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    transition: background 0.1s ease;
+  }
+  .search-result.active,
+  .search-result:hover { background: var(--surface2); }
+  .search-result-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .search-result-crumb {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .search-result-crumb .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.6;
+    flex-shrink: 0;
+  }
+  .search-result mark {
+    background: rgba(168, 155, 249, 0.25);
+    color: var(--accent2);
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+  .search-footer {
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .search-footer kbd {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 1px 6px;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    color: var(--text2);
+    margin-right: 4px;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">Biblioteca pessoal</div>
+      <h1>Materiais de <span class="accent">Estudo</span></h1>
+      <p class="subtitle">Coleção de guias e anotações organizados por curso e tema. Clique em uma seção para expandir.</p>
+      <button class="search-trigger" onclick="openSearch()" type="button">
+        <span class="search-icon">🔍</span>
+        <span class="search-trigger-text">Buscar conceitos, abas, tópicos...</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+    </header>
+
+    <details class="section" open style="--section-accent: #7c6af7;">
+      <summary class="section-summary">
+        <div class="section-icon"></div>
+        <div class="section-info">
+          <div class="section-title">Building with the Claude API</div>
+          <div class="section-meta">7 guias · Anthropic</div>
+        </div>
+        <span class="section-chevron">▶</span>
+      </summary>
+      <div class="section-body">
+        <div class="grid">
+          <a class="card" href="files/guia_estudo_claude_api.html" target="_blank" rel="noopener" style="--card-accent: #7c6af7;">
+            <span class="card-tag">API</span>
+            <h2 class="card-title">Claude API</h2>
+            <p class="card-desc">Fundamentos da API: requisições, mensagens, parâmetros e estrutura básica de uso.</p>
+            <span class="card-arrow">Abrir guia →</span>
+          </a>
+
+          <a class="card" href="files/guia_estudo_tecnicas_engenharia_prompts.html" target="_blank" rel="noopener" style="--card-accent: #3ecf8e;">
+            <span class="card-tag">Prompts</span>
+            <h2 class="card-title">Técnicas de Engenharia de Prompts</h2>
+            <p class="card-desc">Estratégias e padrões para escrever prompts mais eficazes e previsíveis.</p>
+            <span class="card-arrow">Abrir guia →</span>
+          </a>
+
+          <a class="card" href="files/guia_estudo_avaliacao_prompts.html" target="_blank" rel="noopener" style="--card-accent: #f5a623;">
+            <span class="card-tag">Avaliação</span>
+            <h2 class="card-title">Avaliação de Prompts</h2>
+            <p class="card-desc">Como medir qualidade, criar evals e iterar sobre prompts com base em métricas.</p>
+            <span class="card-arrow">Abrir guia →</span>
+          </a>
+
+          <a class="card" href="files/guia_estudo_ferramentas_claude.html" target="_blank" rel="noopener" style="--card-accent: #60a5f5;">
+            <span class="card-tag">Tool Use</span>
+            <h2 class="card-title">Ferramentas do Claude</h2>
+            <p class="card-desc">Tool use: definição de ferramentas, execução, fluxo de resposta e boas práticas.</p>
+            <span class="card-arrow">Abrir guia →</span>
+          </a>
+
+          <a class="card" href="files/guia_estudo_rag_busca_agenerica.html" target="_blank" rel="noopener" style="--card-accent: #2dd4bf;">
+            <span class="card-tag">RAG</span>
+            <h2 class="card-title">RAG e Busca Agêntica</h2>
+            <p class="card-desc">Retrieval-Augmented Generation, indexação e estratégias de busca para agentes.</p>
+            <span class="card-arrow">Abrir guia →</span>
+          </a>
+
+          <a class="card" href="files/guia_estudo_mcp.html" target="_blank" rel="noopener" style="--card-accent: #f07aaa;">
+            <span class="card-tag">MCP</span>
+            <h2 class="card-title">Model Context Protocol</h2>
+            <p class="card-desc">Visão geral do MCP, servidores, recursos e integração com clientes.</p>
+            <span class="card-arrow">Abrir guia →</span>
+          </a>
+
+          <a class="card" href="files/guia_estudo_agentes_workflows.html" target="_blank" rel="noopener" style="--card-accent: #a89bf9;">
+            <span class="card-tag">Agentes</span>
+            <h2 class="card-title">Agentes e Workflows</h2>
+            <p class="card-desc">Padrões de design para agentes autônomos, workflows orquestrados e loops de execução.</p>
+            <span class="card-arrow">Abrir guia →</span>
+          </a>
+        </div>
+      </div>
+    </details>
+
+    <footer class="site-footer">
+      <a href="https://www.linkedin.com/in/eduardoaalmeidaa/" target="_blank" rel="noopener" class="gh-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.063 2.063 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+        </svg>
+        Eduardo Almeida
+      </a>
+    </footer>
+  </div>
+
+  <!-- SEARCH MODAL -->
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true">
+    <div class="search-backdrop" onclick="closeSearch()"></div>
+    <div class="search-box">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="Buscar conceitos, abas, tópicos..." autocomplete="off" />
+        <kbd>esc</kbd>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+      <div class="search-footer">
+        <span><kbd>↑↓</kbd>navegar</span>
+        <span><kbd>↵</kbd>abrir</span>
+        <span><kbd>esc</kbd>fechar</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  const G_PROMPTS = "files/guia_estudo_tecnicas_engenharia_prompts.html";
+  const G_API     = "files/guia_estudo_claude_api.html";
+  const G_AVAL    = "files/guia_estudo_avaliacao_prompts.html";
+  const G_TOOLS   = "files/guia_estudo_ferramentas_claude.html";
+  const G_RAG     = "files/guia_estudo_rag_busca_agenerica.html";
+  const G_MCP     = "files/guia_estudo_mcp.html";
+  const G_AGENTS  = "files/guia_estudo_agentes_workflows.html";
+
+  const SEARCH_INDEX = [
+    { title: "Engenharia de Prompts — visão geral", guide: "Técnicas de Prompts", tab: "🗺 Visão Geral", url: G_PROMPTS+"#s0", keywords: "4 técnicas iteração ciclo melhoria" },
+    { title: "Ciclo iterativo (5 passos)", guide: "Técnicas de Prompts", tab: "🔄 Iteração", url: G_PROMPTS+"#s1", keywords: "iteração baseline avaliar reavaliar prompt ingênuo" },
+    { title: "Clareza e Objetividade", guide: "Técnicas de Prompts", tab: "🎯 Clareza", url: G_PROMPTS+"#s2", keywords: "verbo de ação instrução pergunta clareza" },
+    { title: "Verbos de ação no prompt", guide: "Técnicas de Prompts", tab: "🎯 Clareza", url: G_PROMPTS+"#s2", keywords: "escreva gere identifique analise crie liste" },
+    { title: "Especificidade — diretrizes", guide: "Técnicas de Prompts", tab: "📋 Especificidade", url: G_PROMPTS+"#s3", keywords: "diretrizes qualidade saída etapas processo" },
+    { title: "Etapas de processo", guide: "Técnicas de Prompts", tab: "📋 Especificidade", url: G_PROMPTS+"#s3", keywords: "raciocínio passos chain of thought" },
+    { title: "Tags XML", guide: "Técnicas de Prompts", tab: "🏷 Tags XML", url: G_PROMPTS+"#s4", keywords: "delimitadores estrutura nomes descritivos sales_records" },
+    { title: "Few-Shot (exemplos)", guide: "Técnicas de Prompts", tab: "🔫 Few-Shot", url: G_PROMPTS+"#s5", keywords: "exemplos one-shot multi-shot pares entrada saída" },
+    { title: "Sarcasmo (caso real Few-Shot)", guide: "Técnicas de Prompts", tab: "🔫 Few-Shot", url: G_PROMPTS+"#s5", keywords: "sentimentos análise caso extremo edge case" },
+    { title: "Quiz interativo", guide: "Técnicas de Prompts", tab: "🎮 Quiz", url: G_PROMPTS+"#s6", keywords: "perguntas teste prática" },
+    { title: "Flashcards", guide: "Técnicas de Prompts", tab: "🃏 Flashcards", url: G_PROMPTS+"#s7", keywords: "revisão cards memorização" },
+
+    { title: "Claude API — visão geral", guide: "Claude API", tab: "🗺 Visão Geral", url: G_API+"#s0", keywords: "introdução conceitos mapa" },
+    { title: "Stateless (sem memória)", guide: "Claude API", tab: "💬 Stateless", url: G_API+"#s1", keywords: "stateless memória conversa amnésia contexto" },
+    { title: "Ciclo de mensagens", guide: "Claude API", tab: "🔄 Ciclo", url: G_API+"#s2", keywords: "loop histórico messages append role user assistant" },
+    { title: "Chave da API (segurança)", guide: "Claude API", tab: "🔑 Chave", url: G_API+"#s3", keywords: "api key secret env variável ambiente backend frontend" },
+    { title: "Primeira requisição", guide: "Claude API", tab: "🚀 1ª Req.", url: G_API+"#s4", keywords: "messages.create model max_tokens primeira chamada" },
+    { title: "System prompt", guide: "Claude API", tab: "🎭 System", url: G_API+"#s5", keywords: "system prompt persona papel" },
+    { title: "Temperature (temperatura)", guide: "Claude API", tab: "🌡 Temp.", url: G_API+"#s6", keywords: "temperature criatividade determinismo aleatoriedade 0 1" },
+    { title: "Streaming de respostas", guide: "Claude API", tab: "📡 Stream", url: G_API+"#s7", keywords: "streaming stream content_block_delta tempo real" },
+    { title: "JSON com prefill + stop_sequences", guide: "Claude API", tab: "🧩 JSON", url: G_API+"#s8", keywords: "json prefill stop sequences output estruturado" },
+    { title: "Quiz Claude API", guide: "Claude API", tab: "🎮 Quiz", url: G_API+"#s9", keywords: "perguntas teste" },
+    { title: "Flashcards Claude API", guide: "Claude API", tab: "🃏 Cards", url: G_API+"#s10", keywords: "revisão" },
+
+    { title: "Avaliação de Prompts — visão geral", guide: "Avaliação de Prompts", tab: "🗺 Visão Geral", url: G_AVAL+"#s0", keywords: "evals avaliar pipeline" },
+    { title: "Engenharia vs Avaliação", guide: "Avaliação de Prompts", tab: "⚙️ Eng. vs Aval.", url: G_AVAL+"#s1", keywords: "diferença engenharia avaliação" },
+    { title: "Pipeline de 5 etapas", guide: "Avaliação de Prompts", tab: "🔁 Pipeline 5 Etapas", url: G_AVAL+"#s2", keywords: "pipeline etapas dataset gerar avaliar combinar relatar" },
+    { title: "Dataset de avaliação", guide: "Avaliação de Prompts", tab: "🗂 Dataset", url: G_AVAL+"#s3", keywords: "dataset generate_dataset casos de teste num_cases" },
+    { title: "Classificadores (avaliador-modelo)", guide: "Avaliação de Prompts", tab: "🤖 Classificadores", url: G_AVAL+"#s4", keywords: "classificador llm-as-judge avaliador rubrica score" },
+    { title: "Avaliação de código", guide: "Avaliação de Prompts", tab: "✅ Avaliação de Código", url: G_AVAL+"#s5", keywords: "validators avaliação código binário pass fail" },
+    { title: "Quiz Avaliação", guide: "Avaliação de Prompts", tab: "🎮 Quiz", url: G_AVAL+"#s6", keywords: "perguntas teste" },
+    { title: "Flashcards Avaliação", guide: "Avaliação de Prompts", tab: "🃏 Flashcards", url: G_AVAL+"#s7", keywords: "revisão" },
+
+    { title: "Tool Use — visão geral", guide: "Tool Use", tab: "🗺 Geral", url: G_TOOLS+"#s0", keywords: "ferramentas tools function calling" },
+    { title: "Introdução a Tool Use", guide: "Tool Use", tab: "🔌 Intro", url: G_TOOLS+"#s1", keywords: "introdução por que tools quando usar" },
+    { title: "Definindo funções (tools)", guide: "Tool Use", tab: "🛠 Funções", url: G_TOOLS+"#s2", keywords: "tool definition nome descrição função python" },
+    { title: "Schema JSON (input_schema)", guide: "Tool Use", tab: "📄 Schema JSON", url: G_TOOLS+"#s3", keywords: "schema json input_schema parâmetros tipos required" },
+    { title: "Multi-block content", guide: "Tool Use", tab: "📦 Multi-Block", url: G_TOOLS+"#s4", keywords: "multi block content text tool_use" },
+    { title: "Tool Result (tool_use_id)", guide: "Tool Use", tab: "📬 Tool Result", url: G_TOOLS+"#s5", keywords: "tool_result tool_use_id is_error retorno" },
+    { title: "Loop de tool use", guide: "Tool Use", tab: "🔁 Loop", url: G_TOOLS+"#s6", keywords: "loop while stop_reason end_turn tool_use" },
+    { title: "Múltiplas ferramentas", guide: "Tool Use", tab: "➕ + Ferramentas", url: G_TOOLS+"#s7", keywords: "múltiplas ferramentas várias tools paralelo tool_choice" },
+    { title: "Streaming com tool use", guide: "Tool Use", tab: "📡 Streaming", url: G_TOOLS+"#s8", keywords: "streaming fine-grained input_json_delta partial_json" },
+    { title: "Editor de texto (built-in)", guide: "Tool Use", tab: "📝 Editor Texto", url: G_TOOLS+"#s9", keywords: "text editor built-in str_replace create view" },
+    { title: "Busca web (built-in)", guide: "Tool Use", tab: "🌐 Busca Web", url: G_TOOLS+"#s10", keywords: "web search busca web allowed_domains blocked_domains" },
+    { title: "Quiz Tool Use", guide: "Tool Use", tab: "🎮 Quiz", url: G_TOOLS+"#s11", keywords: "perguntas teste" },
+    { title: "Flashcards Tool Use", guide: "Tool Use", tab: "🃏 Flashcards", url: G_TOOLS+"#s12", keywords: "revisão" },
+
+    { title: "RAG — visão geral", guide: "RAG e Busca Agêntica", tab: "🗺 Geral", url: G_RAG+"#s0", keywords: "rag retrieval augmented generation busca agêntica" },
+    { title: "Introdução ao RAG", guide: "RAG e Busca Agêntica", tab: "📂 RAG Intro", url: G_RAG+"#s1", keywords: "rag retrieval o que é por que" },
+    { title: "Chunking (divisão de texto)", guide: "RAG e Busca Agêntica", tab: "✂️ Chunking", url: G_RAG+"#s2", keywords: "chunking dividir overlap section markdown" },
+    { title: "Embeddings", guide: "RAG e Busca Agêntica", tab: "🔢 Embeddings", url: G_RAG+"#s3", keywords: "embeddings vetor semântico cosine voyage" },
+    { title: "Pipeline RAG", guide: "RAG e Busca Agêntica", tab: "⚙️ Pipeline RAG", url: G_RAG+"#s4", keywords: "pipeline rag indexação consulta retrieval" },
+    { title: "Busca híbrida (semântica + lexical)", guide: "RAG e Busca Agêntica", tab: "🔀 Busca Híbrida", url: G_RAG+"#s5", keywords: "híbrida semântica lexical bm25 tf-idf reranking" },
+    { title: "Extended Thinking", guide: "RAG e Busca Agêntica", tab: "🧠 Ext. Thinking", url: G_RAG+"#s6", keywords: "extended thinking raciocínio orçamento budget" },
+    { title: "Visão (Vision)", guide: "RAG e Busca Agêntica", tab: "🖼 Visão", url: G_RAG+"#s7", keywords: "vision imagens base64 multimodal" },
+    { title: "PDF + Citações", guide: "RAG e Busca Agêntica", tab: "📄 PDF + Citações", url: G_RAG+"#s8", keywords: "pdf citations citações documento" },
+    { title: "Prompt caching", guide: "RAG e Busca Agêntica", tab: "⚡ Prompt Cache", url: G_RAG+"#s9", keywords: "prompt cache caching cache_control breakpoint" },
+    { title: "Files API + Code execution", guide: "RAG e Busca Agêntica", tab: "💾 Files + Código", url: G_RAG+"#s10", keywords: "files api code execution sandbox" },
+    { title: "Quiz RAG", guide: "RAG e Busca Agêntica", tab: "🎮 Quiz", url: G_RAG+"#s11", keywords: "perguntas teste" },
+    { title: "Flashcards RAG", guide: "RAG e Busca Agêntica", tab: "🃏 Flashcards", url: G_RAG+"#s12", keywords: "revisão" },
+
+    { title: "MCP — visão geral", guide: "MCP", tab: "🗺 Geral", url: G_MCP+"#s0", keywords: "mcp model context protocol overview" },
+    { title: "O que é MCP", guide: "MCP", tab: "🔌 O que é MCP", url: G_MCP+"#s1", keywords: "mcp protocol tools servidor cliente" },
+    { title: "Cliente MCP", guide: "MCP", tab: "📡 Cliente MCP", url: G_MCP+"#s2", keywords: "cliente mcp client conexão" },
+    { title: "Servidor MCP (@mcp.tool)", guide: "MCP", tab: "🛠 Servidor MCP", url: G_MCP+"#s3", keywords: "servidor server @mcp.tool decorator fastmcp" },
+    { title: "Resources (recursos)", guide: "MCP", tab: "🗂 Recursos", url: G_MCP+"#s4", keywords: "resources recursos arquivos dados estáticos" },
+    { title: "Prompts (MCP)", guide: "MCP", tab: "💬 Prompts", url: G_MCP+"#s5", keywords: "prompts mcp templates @mcp.prompt" },
+    { title: "Inspector MCP", guide: "MCP", tab: "🔬 Inspetor", url: G_MCP+"#s6", keywords: "inspector debug mcp testar" },
+    { title: "Integração com Claude Code", guide: "MCP", tab: "⚡ Claude Code", url: G_MCP+"#s7", keywords: "claude code integração mcp add" },
+    { title: "Quiz MCP", guide: "MCP", tab: "🎮 Quiz", url: G_MCP+"#s8", keywords: "perguntas teste" },
+    { title: "Flashcards MCP", guide: "MCP", tab: "🃏 Flashcards", url: G_MCP+"#s9", keywords: "revisão" },
+
+    { title: "Agentes e Workflows — visão geral", guide: "Agentes e Workflows", tab: "🗺 Geral", url: G_AGENTS+"#s0", keywords: "agentes workflows visão geral padrões" },
+    { title: "Workflows vs Agentes", guide: "Agentes e Workflows", tab: "⚡ Workflows vs Agentes", url: G_AGENTS+"#s1", keywords: "workflow agente diferença determinismo controle" },
+    { title: "Avaliador-Otimizador", guide: "Agentes e Workflows", tab: "🔄 Avaliador-Otimizador", url: G_AGENTS+"#s2", keywords: "avaliador otimizador iterar refinar feedback" },
+    { title: "Paralelização", guide: "Agentes e Workflows", tab: "⚙️ Paralelização", url: G_AGENTS+"#s3", keywords: "paralelização paralelo concurrent gather asyncio" },
+    { title: "Encadeamento (chaining)", guide: "Agentes e Workflows", tab: "🔗 Encadeamento", url: G_AGENTS+"#s4", keywords: "encadeamento chain pipeline sequencial" },
+    { title: "Roteamento (routing)", guide: "Agentes e Workflows", tab: "🔀 Roteamento", url: G_AGENTS+"#s5", keywords: "roteamento routing classificador especialista" },
+    { title: "Design de agentes", guide: "Agentes e Workflows", tab: "🤖 Design de Agentes", url: G_AGENTS+"#s6", keywords: "design agente abstratas ferramentas tools genéricas" },
+    { title: "Inspeção ambiental", guide: "Agentes e Workflows", tab: "👁 Inspeção Ambiental", url: G_AGENTS+"#s7", keywords: "ambiente inspeção ls cat exploração descoberta" },
+    { title: "Quiz Agentes", guide: "Agentes e Workflows", tab: "🎮 Quiz", url: G_AGENTS+"#s8", keywords: "perguntas teste" },
+    { title: "Flashcards Agentes", guide: "Agentes e Workflows", tab: "🃏 Flashcards", url: G_AGENTS+"#s9", keywords: "revisão" }
+  ];
+
+  function normalize(s) {
+    return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  }
+
+  function scoreEntry(entry, query) {
+    const q = normalize(query);
+    if (!q) return 0;
+    const title = normalize(entry.title);
+    const tab = normalize(entry.tab);
+    const guide = normalize(entry.guide);
+    const kw = normalize(entry.keywords || '');
+    let score = 0;
+    if (title === q) score += 1000;
+    if (title.startsWith(q)) score += 200;
+    if (title.includes(q)) score += 100;
+    if (tab.includes(q)) score += 60;
+    if (guide.includes(q)) score += 40;
+    if (kw.includes(q)) score += 30;
+    const words = q.split(/\s+/).filter(Boolean);
+    if (words.length > 1) {
+      const combined = title + ' ' + tab + ' ' + guide + ' ' + kw;
+      if (words.every(w => combined.includes(w))) score += 50;
+    }
+    return score;
+  }
+
+  function highlight(text, query) {
+    if (!query) return text;
+    const q = normalize(query);
+    const norm = normalize(text);
+    const idx = norm.indexOf(q);
+    if (idx === -1) return text;
+    return text.slice(0, idx) + '<mark>' + text.slice(idx, idx + q.length) + '</mark>' + text.slice(idx + q.length);
+  }
+
+  const modal = document.getElementById('searchModal');
+  const input = document.getElementById('searchInput');
+  const results = document.getElementById('searchResults');
+  let currentResults = [];
+  let activeIdx = 0;
+
+  function openSearch() {
+    modal.classList.add('open');
+    input.value = '';
+    activeIdx = 0;
+    renderResults('');
+    setTimeout(() => input.focus(), 50);
+  }
+
+  function closeSearch() {
+    modal.classList.remove('open');
+  }
+
+  function renderResults(query) {
+    let entries;
+    if (!query.trim()) {
+      entries = SEARCH_INDEX.filter(e => e.tab.indexOf('Geral') !== -1).map(e => ({ entry: e, score: 1 }));
+    } else {
+      entries = SEARCH_INDEX
+        .map(e => ({ entry: e, score: scoreEntry(e, query) }))
+        .filter(x => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 12);
+    }
+    currentResults = entries.map(x => x.entry);
+    if (currentResults.length === 0) {
+      results.innerHTML = '<div class="search-empty">Nenhum resultado para "' + query + '"</div>';
+      return;
+    }
+    results.innerHTML = currentResults.map((e, i) => `
+      <a class="search-result${i === activeIdx ? ' active' : ''}" href="${e.url}" target="_blank" rel="noopener" data-i="${i}">
+        <div class="search-result-title">${highlight(e.title, query)}</div>
+        <div class="search-result-crumb"><span class="dot"></span>${e.guide} › ${e.tab}</div>
+      </a>
+    `).join('');
+    results.querySelectorAll('.search-result').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        activeIdx = parseInt(el.dataset.i);
+        updateActive();
+      });
+    });
+  }
+
+  function updateActive() {
+    results.querySelectorAll('.search-result').forEach((el, i) => {
+      el.classList.toggle('active', i === activeIdx);
+      if (i === activeIdx) el.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  input.addEventListener('input', e => {
+    activeIdx = 0;
+    renderResults(e.target.value);
+  });
+
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (modal.classList.contains('open')) closeSearch();
+      else openSearch();
+      return;
+    }
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeSearch();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (currentResults.length === 0) return;
+      activeIdx = (activeIdx + 1) % currentResults.length;
+      updateActive();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (currentResults.length === 0) return;
+      activeIdx = (activeIdx - 1 + currentResults.length) % currentResults.length;
+      updateActive();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const target = currentResults[activeIdx];
+      if (target) {
+        window.open(target.url, '_blank', 'noopener');
+        closeSearch();
+      }
+    }
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia de Estudos — Técnicas de Engenharia de Prompts</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0a1a;
+    --surface: #16112a;
+    --surface2: #1d1733;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #e2daf5;
+    --text2: #8c82b0;
+    --text3: #4d4668;
+    --accent: #c084fc;
+    --accent2: #d8b4fe;
+    --orange: #fb923c;
+    --yellow: #fbbf24;
+    --blue: #60a5fa;
+    --teal: #2dd4bf;
+    --green: #4ade80;
+    --pink: #f472b6;
+    --red: #f87171;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-weight:300;min-height:100vh;line-height:1.6}
+
+  /* NAV */
+  .nav{position:sticky;top:0;z-index:100;background:rgba(14,10,26,0.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;overflow-x:auto;gap:0}
+  .nav-logo{font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:var(--text);padding-right:18px;border-right:1px solid var(--border);margin-right:8px;white-space:nowrap;line-height:48px}
+  .nav a{display:flex;align-items:center;gap:5px;padding:0 12px;height:48px;font-size:12.5px;font-weight:400;color:var(--text3);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+  .nav a:hover{color:var(--text2)}
+  .nav a.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+  /* SCREENS */
+  .screen{display:none;padding:2rem 1.5rem;max-width:860px;margin:0 auto}
+  .screen.on{display:block}
+
+  /* CARDS */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:14px;transition:border-color .15s}
+  .card:hover{border-color:var(--border2)}
+
+  /* TYPOGRAPHY */
+  h1{font-family:'Outfit',sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.02em;margin-bottom:8px}
+  h2{font-family:'Outfit',sans-serif;font-size:19px;font-weight:600;letter-spacing:-0.01em;margin-bottom:10px}
+  h3{font-size:14px;font-weight:500;margin-bottom:8px;color:var(--text)}
+  p{font-size:14px;color:var(--text2);line-height:1.7}
+  ul,ol{padding-left:1.25rem}
+  li{font-size:14px;color:var(--text2);margin-bottom:4px;line-height:1.6}
+  strong{color:var(--text);font-weight:500}
+  em{font-family:'Instrument Serif',serif;font-style:italic;color:var(--accent2)}
+  code{font-family:'DM Mono',monospace;font-size:12px;background:rgba(192,132,252,0.12);color:var(--accent2);padding:1px 5px;border-radius:4px}
+  pre{font-family:'DM Mono',monospace;font-size:12.5px;background:var(--surface2);border:1px solid var(--border);padding:14px 16px;border-radius:10px;overflow-x:auto;line-height:1.8;margin:10px 0;color:#c4b5fd}
+  pre .c{color:var(--text3)}
+  pre .k{color:var(--accent)}
+  pre .s{color:var(--teal)}
+  pre .n{color:var(--blue)}
+  pre .x{color:var(--orange)}
+
+  /* TAGS */
+  .tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 9px;border-radius:20px;margin:0 4px 4px 0}
+  .tv{background:rgba(192,132,252,0.12);color:var(--accent2);border:1px solid rgba(192,132,252,0.2)}
+  .to{background:rgba(251,146,60,0.12);color:var(--orange);border:1px solid rgba(251,146,60,0.2)}
+  .ty{background:rgba(251,191,36,0.12);color:var(--yellow);border:1px solid rgba(251,191,36,0.2)}
+  .tb{background:rgba(96,165,250,0.12);color:var(--blue);border:1px solid rgba(96,165,250,0.2)}
+  .tg{background:rgba(74,222,128,0.12);color:var(--green);border:1px solid rgba(74,222,128,0.2)}
+  .tt{background:rgba(45,212,191,0.12);color:var(--teal);border:1px solid rgba(45,212,191,0.2)}
+
+  /* HIGHLIGHTS */
+  .hl{border-left:3px solid var(--accent);background:rgba(192,132,252,0.07);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0}
+  .hl p{color:var(--accent2);font-size:13px}
+  .hl.orange{border-left-color:var(--orange);background:rgba(251,146,60,0.07)}
+  .hl.orange p{color:var(--orange)}
+  .hl.teal{border-left-color:var(--teal);background:rgba(45,212,191,0.07)}
+  .hl.teal p{color:var(--teal)}
+  .hl.yellow{border-left-color:var(--yellow);background:rgba(251,191,36,0.07)}
+  .hl.yellow p{color:var(--yellow)}
+  .hl.green{border-left-color:var(--green);background:rgba(74,222,128,0.07)}
+  .hl.green p{color:var(--green)}
+
+  /* TL;DR PRA FIXAR */
+  .tldr{background:linear-gradient(135deg,rgba(192,132,252,0.10),rgba(244,114,182,0.06));border:1px solid rgba(192,132,252,0.25);border-radius:14px;padding:16px 18px;margin-bottom:14px;position:relative;overflow:hidden}
+  .tldr::before{content:'';position:absolute;left:0;top:0;width:4px;height:100%;background:linear-gradient(180deg,var(--accent),var(--pink))}
+  .tldr-label{display:inline-flex;align-items:center;gap:6px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  .tldr-label::before{content:'🎯';font-size:13px}
+  .tldr h3{font-size:15px;color:var(--text);margin-bottom:8px;font-weight:600}
+  .tldr ul{padding-left:1.1rem;margin:0}
+  .tldr li{font-size:13px;color:var(--text);margin-bottom:6px;line-height:1.55}
+  .tldr li::marker{color:var(--accent)}
+  .tldr li strong{color:var(--accent2);font-weight:600}
+
+  /* INLINE QUIZ — recall ativo */
+  .recall{background:var(--surface2);border:1px solid rgba(45,212,191,0.25);border-radius:11px;padding:13px 16px;margin:14px 0;cursor:pointer;transition:all .15s;position:relative}
+  .recall:hover{border-color:rgba(45,212,191,0.5);background:#1f1936}
+  .recall-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .recall-icon{width:22px;height:22px;border-radius:50%;background:rgba(45,212,191,0.15);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+  .recall-label{font-family:'Outfit',sans-serif;font-size:10.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--teal)}
+  .recall-q{font-size:13.5px;color:var(--text);font-weight:500;line-height:1.5}
+  .recall-a{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(45,212,191,0.25);font-size:13px;color:var(--text2);line-height:1.6}
+  .recall.open .recall-a{display:block}
+  .recall-hint{font-size:11px;color:var(--text3);margin-top:6px}
+  .recall.open .recall-hint{display:none}
+
+  /* GRIDS */
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .mini{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:12px 14px}
+  .mini h4{font-size:13px;font-weight:500;margin-bottom:6px;color:var(--text)}
+  .mini p,.mini li{font-size:12.5px}
+
+  /* STEPS */
+  .step{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+  .sn{min-width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;font-family:'Outfit',sans-serif}
+  .sv{background:rgba(192,132,252,0.18);color:var(--accent)}
+  .so{background:rgba(251,146,60,0.15);color:var(--orange)}
+  .sb{background:rgba(96,165,250,0.15);color:var(--blue)}
+  .sy{background:rgba(251,191,36,0.15);color:var(--yellow)}
+  .st{background:rgba(45,212,191,0.15);color:var(--teal)}
+  .sg{background:rgba(74,222,128,0.15);color:var(--green)}
+  .step-text{font-size:14px;color:var(--text2);padding-top:3px}
+
+  /* SCORE BAR */
+  .sbar{height:7px;border-radius:4px;background:var(--surface2);margin:5px 0;overflow:hidden}
+  .sfill{height:100%;border-radius:4px;transition:width .5s}
+
+  /* COMPARE BOXES */
+  .cmp-bad{background:rgba(248,113,113,0.05);border:1px solid rgba(248,113,113,0.2);border-radius:9px;padding:12px 14px;margin-bottom:8px}
+  .cmp-good{background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.25);border-radius:9px;padding:12px 14px;margin-bottom:8px}
+  .cmp-label{font-size:11px;font-weight:600;font-family:'Outfit',sans-serif;margin-bottom:6px}
+  .cmp-bad .cmp-label{color:var(--red)}
+  .cmp-good .cmp-label{color:var(--green)}
+
+  /* XML TAG DEMO */
+  .xml-demo{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0;font-family:'DM Mono',monospace;font-size:12.5px;line-height:1.8}
+  .xml-tag{color:var(--orange)}
+  .xml-content{color:var(--text2);padding-left:16px}
+
+  /* CYCLE VIZ */
+  .cycle{display:grid;grid-template-columns:1fr;gap:0;position:relative}
+  .cy-step{display:flex;gap:14px;position:relative}
+  .cy-line{display:flex;flex-direction:column;align-items:center}
+  .cy-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;margin-top:4px}
+  .cy-conn{width:2px;flex:1;min-height:28px}
+  .cy-body{padding-bottom:18px;flex:1}
+  .cy-step:last-child .cy-conn{background:none!important}
+
+  /* FLASHCARDS */
+  .fc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+  .fc:hover{border-color:rgba(192,132,252,0.3)}
+  .fc.open{border-color:rgba(192,132,252,0.45)}
+  .fc .fq{font-size:14px;font-weight:500;color:var(--text)}
+  .fc .fh{font-size:11px;color:var(--text3);margin-top:5px}
+  .fc .fa{font-size:13.5px;color:var(--text2);margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:none;line-height:1.7}
+  .fc .fa.open{display:block}
+
+  .nav-btn{font-size:12px;padding:5px 12px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s}
+  .nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* QUIZ MODE */
+  .quiz-progress{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:14px}
+  .qp-bar{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+  .qp-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--pink));border-radius:4px;transition:width .4s ease;width:0%}
+  .qp-text{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);white-space:nowrap}
+  .qp-score{font-family:'Outfit',sans-serif;font-weight:600;color:var(--accent2)}
+
+  .quiz-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:14px}
+  .quiz-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px}
+  .quiz-q{font-size:16px;color:var(--text);font-weight:500;line-height:1.5;margin-bottom:14px}
+  .quiz-opts{display:flex;flex-direction:column;gap:8px}
+  .quiz-opt{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;transition:all .15s;font-size:13.5px;color:var(--text2);display:flex;align-items:center;gap:10px;text-align:left}
+  .quiz-opt:hover{border-color:var(--border2);background:#231d3a;color:var(--text)}
+  .quiz-opt-letter{width:24px;height:24px;border-radius:6px;background:var(--bg);color:var(--text3);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:12px;font-weight:600;flex-shrink:0;transition:all .15s}
+  .quiz-opt:hover .quiz-opt-letter{background:rgba(192,132,252,0.15);color:var(--accent)}
+  .quiz-opt.correct{border-color:rgba(74,222,128,0.5);background:rgba(74,222,128,0.08);color:var(--text)}
+  .quiz-opt.correct .quiz-opt-letter{background:rgba(74,222,128,0.2);color:var(--green)}
+  .quiz-opt.wrong{border-color:rgba(248,113,113,0.5);background:rgba(248,113,113,0.08);color:var(--text)}
+  .quiz-opt.wrong .quiz-opt-letter{background:rgba(248,113,113,0.2);color:var(--red)}
+  .quiz-opt.disabled{cursor:default;pointer-events:none;opacity:0.55}
+  .quiz-feedback{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.6}
+  .quiz-feedback.show{display:block}
+  .quiz-feedback.ok{background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.3);color:#86efac}
+  .quiz-feedback.no{background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.3);color:#fca5a5}
+  .quiz-feedback strong{color:inherit;font-weight:600}
+  .quiz-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+  .quiz-next{padding:9px 18px;font-size:13px;font-weight:500;background:var(--accent);color:#1a1230;border:none;border-radius:8px;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .15s}
+  .quiz-next:hover{background:var(--accent2)}
+  .quiz-next:disabled{background:var(--surface2);color:var(--text3);cursor:not-allowed}
+
+  .quiz-result{text-align:center;padding:2rem 1.5rem}
+  .quiz-result-score{font-family:'Outfit',sans-serif;font-size:56px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;line-height:1}
+  .quiz-result-label{color:var(--text2);font-size:14px;margin-bottom:18px}
+  .quiz-result-msg{color:var(--text);font-size:15px;font-weight:500;margin-bottom:18px}
+
+  @media(max-width:600px){.g2,.g3{grid-template-columns:1fr}.screen{padding:1.25rem 1rem}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="nav-logo">Técnicas de Prompts</span>
+  <a href="#" class="active" onclick="show(0,this)">🗺 Visão Geral</a>
+  <a href="#" onclick="show(1,this)">🔄 Iteração</a>
+  <a href="#" onclick="show(2,this)">🎯 Clareza</a>
+  <a href="#" onclick="show(3,this)">📋 Especificidade</a>
+  <a href="#" onclick="show(4,this)">🏷 Tags XML</a>
+  <a href="#" onclick="show(5,this)">🔫 Few-Shot</a>
+  <a href="#" onclick="show(6,this)">🎮 Quiz</a>
+  <a href="#" onclick="show(7,this)">🃏 Flashcards</a>
+</nav>
+
+<!-- 0: VISÃO GERAL -->
+<div class="screen on" id="s0">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — visão geral</div>
+    <ul>
+      <li>Engenharia de prompts é um <strong>ciclo iterativo</strong>, não tentativa única</li>
+      <li>4 técnicas-chave: <strong>Clareza, Especificidade, Tags XML, Few-Shot</strong></li>
+      <li>Aplique <strong>uma técnica por vez</strong> e meça o impacto</li>
+      <li>Progressão típica de score: <strong>2,3 → 3,9 → 7,8 → 9+</strong></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h1>Técnicas de Engenharia de Prompts</h1>
+    <p>Quatro técnicas essenciais para aprimorar prompts e obter resultados mais confiáveis e consistentes.</p>
+    <div style="margin-top:1.5rem">
+      <svg width="100%" viewBox="0 0 780 400" style="font-family:'Outfit',sans-serif">
+        <circle cx="390" cy="200" r="80" fill="rgba(192,132,252,0.04)"/>
+        <rect x="270" y="168" width="240" height="64" rx="13" fill="rgba(192,132,252,0.12)" stroke="rgba(192,132,252,0.35)" stroke-width="1"/>
+        <text x="390" y="192" text-anchor="middle" font-size="14" font-weight="600" fill="#c084fc">Engenharia de Prompts</text>
+        <text x="390" y="213" text-anchor="middle" font-size="11" fill="rgba(192,132,252,0.6)">Refinamento iterativo de qualidade</text>
+
+        <g style="cursor:pointer" onclick="showN(1)">
+          <rect x="12" y="24" width="160" height="54" rx="10" fill="rgba(251,146,60,0.08)" stroke="rgba(251,146,60,0.3)" stroke-width="1"/>
+          <text x="92" y="46" text-anchor="middle" font-size="12" font-weight="500" fill="#fb923c">🔄 Processo Iterativo</text>
+          <text x="92" y="64" text-anchor="middle" font-size="10" fill="rgba(251,146,60,0.6)">Ciclo de 5 passos</text>
+        </g>
+        <g style="cursor:pointer" onclick="showN(2)">
+          <rect x="12" y="118" width="160" height="54" rx="10" fill="rgba(251,191,36,0.08)" stroke="rgba(251,191,36,0.3)" stroke-width="1"/>
+          <text x="92" y="140" text-anchor="middle" font-size="12" font-weight="500" fill="#fbbf24">🎯 Clareza e Objetividade</text>
+          <text x="92" y="158" text-anchor="middle" font-size="10" fill="rgba(251,191,36,0.6)">Verbos de ação, sem ambiguidade</text>
+        </g>
+        <g style="cursor:pointer" onclick="showN(3)">
+          <rect x="12" y="212" width="160" height="54" rx="10" fill="rgba(96,165,250,0.08)" stroke="rgba(96,165,250,0.3)" stroke-width="1"/>
+          <text x="92" y="234" text-anchor="middle" font-size="12" font-weight="500" fill="#60a5fa">📋 Especificidade</text>
+          <text x="92" y="252" text-anchor="middle" font-size="10" fill="rgba(96,165,250,0.6)">Diretrizes + etapas de processo</text>
+        </g>
+        <g style="cursor:pointer" onclick="showN(1)">
+          <rect x="12" y="306" width="160" height="54" rx="10" fill="rgba(74,222,128,0.08)" stroke="rgba(74,222,128,0.3)" stroke-width="1"/>
+          <text x="92" y="328" text-anchor="middle" font-size="12" font-weight="500" fill="#4ade80">📊 Métricas de Melhora</text>
+          <text x="92" y="346" text-anchor="middle" font-size="10" fill="rgba(74,222,128,0.6)">2,3 → 3,9 → 7,8 → 9+</text>
+        </g>
+
+        <g style="cursor:pointer" onclick="showN(4)">
+          <rect x="608" y="24" width="160" height="54" rx="10" fill="rgba(45,212,191,0.08)" stroke="rgba(45,212,191,0.3)" stroke-width="1"/>
+          <text x="688" y="46" text-anchor="middle" font-size="12" font-weight="500" fill="#2dd4bf">🏷 Tags XML</text>
+          <text x="688" y="64" text-anchor="middle" font-size="10" fill="rgba(45,212,191,0.6)">Estrutura e delimitadores</text>
+        </g>
+        <g style="cursor:pointer" onclick="showN(5)">
+          <rect x="608" y="118" width="160" height="54" rx="10" fill="rgba(244,114,182,0.08)" stroke="rgba(244,114,182,0.3)" stroke-width="1"/>
+          <text x="688" y="140" text-anchor="middle" font-size="12" font-weight="500" fill="#f472b6">🔫 Few-Shot</text>
+          <text x="688" y="158" text-anchor="middle" font-size="10" fill="rgba(244,114,182,0.6)">Exemplos de entrada/saída</text>
+        </g>
+        <g style="cursor:pointer" onclick="showN(5)">
+          <rect x="608" y="212" width="160" height="54" rx="10" fill="rgba(192,132,252,0.08)" stroke="rgba(192,132,252,0.3)" stroke-width="1"/>
+          <text x="688" y="234" text-anchor="middle" font-size="12" font-weight="500" fill="#c084fc">⚠️ Casos Extremos</text>
+          <text x="688" y="252" text-anchor="middle" font-size="10" fill="rgba(192,132,252,0.6)">Edge cases + sarcasmo</text>
+        </g>
+        <g style="cursor:pointer" onclick="showN(3)">
+          <rect x="608" y="306" width="160" height="54" rx="10" fill="rgba(251,146,60,0.08)" stroke="rgba(251,146,60,0.3)" stroke-width="1"/>
+          <text x="688" y="328" text-anchor="middle" font-size="12" font-weight="500" fill="#fb923c">🔗 Técnicas Combinadas</text>
+          <text x="688" y="346" text-anchor="middle" font-size="10" fill="rgba(251,146,60,0.6)">Diretrizes + passos + exemplos</text>
+        </g>
+
+        <line x1="172" y1="51" x2="268" y2="183" stroke="rgba(251,146,60,0.2)" stroke-width="1"/>
+        <line x1="172" y1="145" x2="268" y2="192" stroke="rgba(251,191,36,0.2)" stroke-width="1"/>
+        <line x1="172" y1="239" x2="268" y2="200" stroke="rgba(96,165,250,0.2)" stroke-width="1"/>
+        <line x1="172" y1="333" x2="268" y2="207" stroke="rgba(74,222,128,0.2)" stroke-width="1"/>
+        <line x1="608" y1="51" x2="512" y2="183" stroke="rgba(45,212,191,0.2)" stroke-width="1"/>
+        <line x1="608" y1="145" x2="512" y2="192" stroke="rgba(244,114,182,0.2)" stroke-width="1"/>
+        <line x1="608" y1="239" x2="512" y2="200" stroke="rgba(192,132,252,0.2)" stroke-width="1"/>
+        <line x1="608" y1="333" x2="512" y2="207" stroke="rgba(251,146,60,0.2)" stroke-width="1"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Sem olhar abaixo: quais são as 4 técnicas-chave de engenharia de prompts?</div>
+    <div class="recall-hint">↓ tente lembrar antes de clicar</div>
+    <div class="recall-a"><strong>Clareza</strong> (verbos de ação, sem rodeio), <strong>Especificidade</strong> (diretrizes + etapas), <strong>Tags XML</strong> (delimitadores), <strong>Few-Shot</strong> (exemplos entrada/saída).</div>
+  </div>
+
+  <div class="card">
+    <h3>Progressão de scores ao aplicar as técnicas</h3>
+    <div style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text3)">Prompt inicial (vago)</span><span style="color:var(--red)">2,3/10</span></div>
+      <div class="sbar"><div class="sfill" style="width:23%;background:var(--red)"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin:8px 0 4px"><span style="color:var(--text3)">+ Clareza e objetividade</span><span style="color:var(--orange)">3,9/10</span></div>
+      <div class="sbar"><div class="sfill" style="width:39%;background:var(--orange)"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin:8px 0 4px"><span style="color:var(--text3)">+ Diretrizes específicas</span><span style="color:var(--yellow)">7,8/10</span></div>
+      <div class="sbar"><div class="sfill" style="width:78%;background:var(--yellow)"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin:8px 0 4px"><span style="color:var(--text3)">+ XML + Few-Shot</span><span style="color:var(--green)">9+/10</span></div>
+      <div class="sbar"><div class="sfill" style="width:92%;background:var(--green)"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 1: ITERAÇÃO -->
+<div class="screen" id="s1">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — iteração</div>
+    <ul>
+      <li>É um <strong>ciclo de 5 passos</strong>: definir → escrever → avaliar → melhorar → repetir</li>
+      <li><strong>Comece simples</strong>: prompt ingênuo serve como baseline</li>
+      <li>Score inicial baixo (~2,3) é <strong>normal</strong> — meça o progresso, não o ponto de partida</li>
+      <li><strong>Uma alteração por vez</strong> — assim você sabe o que melhorou</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>🔄 Processo de Melhoria Iterativa</h2>
+    <p>Engenharia de prompts é um ciclo: comece simples, avalie, aplique técnicas, reavalie e repita.</p>
+  </div>
+  <div class="card">
+    <h3>O ciclo de 5 passos</h3>
+    <div class="cycle" style="margin-top:4px">
+      <div class="cy-step">
+        <div class="cy-line"><div class="cy-dot" style="background:var(--orange)"></div><div class="cy-conn" style="background:var(--border2)"></div></div>
+        <div class="cy-body"><h3 style="color:var(--orange)">1. Defina o objetivo</h3><p>Defina claramente o que você quer que a tarefa realize. Ex: <em>"Gerar planos de refeições de 1 dia para atletas com base em altura, peso, objetivo e restrições."</em></p></div>
+      </div>
+      <div class="cy-step">
+        <div class="cy-line"><div class="cy-dot" style="background:var(--yellow)"></div><div class="cy-conn" style="background:var(--border2)"></div></div>
+        <div class="cy-body"><h3 style="color:var(--yellow)">2. Escreva um prompt inicial</h3><p>Comece simples e ingênuo — deliberadamente básico para estabelecer um baseline de comparação.</p>
+          <pre><span class="s">"What should this person eat?"</span>
+<span class="c"># Score esperado: ~2,3/10 — e está tudo bem!</span></pre>
+        </div>
+      </div>
+      <div class="cy-step">
+        <div class="cy-line"><div class="cy-dot" style="background:var(--blue)"></div><div class="cy-conn" style="background:var(--border2)"></div></div>
+        <div class="cy-body"><h3 style="color:var(--blue)">3. Avalie o prompt</h3><p>Execute o pipeline de avaliação. Leia o relatório detalhado para entender onde o prompt está falhando.</p></div>
+      </div>
+      <div class="cy-step">
+        <div class="cy-line"><div class="cy-dot" style="background:var(--accent)"></div><div class="cy-conn" style="background:var(--border2)"></div></div>
+        <div class="cy-body"><h3 style="color:var(--accent)">4. Aplique uma técnica de engenharia</h3><p>Escolha <strong>uma</strong> técnica por vez: clareza, especificidade, XML ou few-shot. Não mude tudo de uma vez.</p></div>
+      </div>
+      <div class="cy-step">
+        <div class="cy-line"><div class="cy-dot" style="background:var(--green)"></div></div>
+        <div class="cy-body"><h3 style="color:var(--green)">5. Reavalie e repita</h3><p>Verifique se o score melhorou. Se sim, aplique a próxima técnica. Continue até atingir a qualidade desejada.</p></div>
+      </div>
+    </div>
+    <div class="hl" style="margin-top:8px"><p>A chave é fazer <strong>uma alteração de cada vez</strong>. Assim você sabe exatamente qual técnica gerou a melhoria.</p></div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que aplicar apenas <em>uma</em> técnica por iteração?</div>
+    <div class="recall-hint">↓ tente lembrar antes de clicar</div>
+    <div class="recall-a">Para isolar o efeito de cada técnica. Se você muda 3 coisas e o score sobe, não sabe qual delas funcionou — ou se uma piorou e foi compensada pelas outras.</div>
+  </div>
+
+  <div class="card">
+    <h3>Configurando o pipeline de avaliação</h3>
+    <pre>evaluator = PromptEvaluator(max_concurrent_tasks=<span class="n">5</span>)
+
+<span class="c"># Gerar dataset automaticamente:</span>
+dataset = evaluator.generate_dataset(
+    task_description=<span class="s">"Write a compact 1-day meal plan for an athlete"</span>,
+    prompt_inputs_spec={
+        <span class="s">"height"</span>: <span class="s">"Athlete's height in cm"</span>,
+        <span class="s">"weight"</span>: <span class="s">"Athlete's weight in kg"</span>,
+        <span class="s">"goal"</span>: <span class="s">"Goal of the athlete"</span>,
+        <span class="s">"restrictions"</span>: <span class="s">"Dietary restrictions"</span>
+    },
+    output_file=<span class="s">"dataset.json"</span>,
+    num_cases=<span class="n">3</span>  <span class="c"># 2-3 durante desenvolvimento</span>
+)</pre>
+    <div class="hl yellow"><p>Comece com <code>max_concurrent_tasks=3</code> para evitar erros de rate limit. Aumente conforme a cota de API permitir.</p></div>
+  </div>
+  <div class="card">
+    <h3>Não se desanime com scores iniciais baixos</h3>
+    <p>Um score de <strong>2,3/10</strong> na primeira tentativa é <em>completamente normal</em>. O objetivo é observar melhora constante a cada iteração, não começar perfeito.</p>
+  </div>
+</div>
+
+<!-- 2: CLAREZA -->
+<div class="screen" id="s2">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — clareza</div>
+    <ul>
+      <li><strong>A primeira frase é a mais importante</strong> — investe nela</li>
+      <li>Use <strong>instruções, não perguntas</strong> ("Gere..." > "O que seria bom...?")</li>
+      <li>Comece com <strong>verbos de ação</strong>: Escreva, Gere, Crie, Identifique, Analise, Liste</li>
+      <li>Impacto típico: <strong>+1,6 pontos</strong> no score (2,3 → 3,9)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Clareza e Objetividade</h2>
+    <p>A primeira linha do seu prompt é a mais importante. Acertá-la pode melhorar drasticamente os resultados.</p>
+    <div style="margin-top:10px"><span class="tag tv">Técnica #1</span><span class="tag ty">+1,6 pontos no score</span></div>
+  </div>
+  <div class="card">
+    <h3>2 princípios fundamentais</h3>
+    <div class="g2">
+      <div class="mini">
+        <h4 style="color:var(--yellow)">🔤 Clareza</h4>
+        <ul>
+          <li>Linguagem simples e direta</li>
+          <li>Sem rodeios ou ambiguidades</li>
+          <li>Descrição clara da tarefa logo de início</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h4 style="color:var(--orange)">🎬 Objetividade</h4>
+        <ul>
+          <li>Use instruções, não perguntas</li>
+          <li>Comece com verbos de ação: <code>Escreva</code>, <code>Gere</code>, <code>Crie</code>, <code>Identifique</code></li>
+          <li>Especifique a entrega concreta</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Antes e depois — Exemplo 1</h3>
+    <div class="cmp-bad">
+      <div class="cmp-label">❌ Vago e rodeado</div>
+      <p style="font-size:13px;color:var(--text2)">"Preciso saber sobre aquelas coisas que as pessoas colocam nos telhados para usar a energia solar — aqueles painéis solares, acho que é assim que se chamam"</p>
+    </div>
+    <div class="cmp-good">
+      <div class="cmp-label">✅ Claro e direto</div>
+      <p style="font-size:13px;color:var(--text)">"<strong>Escreva</strong> três parágrafos sobre como os painéis solares funcionam."</p>
+    </div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Reescreva como instrução clara: <em>"Estava lendo sobre energia geotérmica, quais países a usam?"</em></div>
+    <div class="recall-hint">↓ tente reescrever antes de clicar</div>
+    <div class="recall-a">Algo como: <strong>"Identifique três países que utilizam energia geotérmica. Inclua estatísticas de geração para cada um."</strong> — verbo de ação no começo, número específico, formato definido.</div>
+  </div>
+
+  <div class="card">
+    <h3>Antes e depois — Exemplo 2</h3>
+    <div class="cmp-bad">
+      <div class="cmp-label">❌ Pergunta vaga</div>
+      <p style="font-size:13px;color:var(--text2)">"Eu estava lendo sobre energia renovável e a energia geotérmica parece interessante. Quais países a utilizam?"</p>
+    </div>
+    <div class="cmp-good">
+      <div class="cmp-label">✅ Instrução precisa</div>
+      <p style="font-size:13px;color:var(--text)">"<strong>Identifique</strong> três países que utilizam energia geotérmica. Inclua estatísticas de geração para cada um."</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Aplicando ao exemplo do plano alimentar</h3>
+    <div class="cmp-bad">
+      <div class="cmp-label">❌ Prompt inicial (score: 2,3)</div>
+      <p style="font-size:13px;font-family:'DM Mono',monospace;color:var(--text2)">"What should this person eat?"</p>
+    </div>
+    <div class="cmp-good">
+      <div class="cmp-label">✅ Com clareza e objetividade (score: 3,9)</div>
+      <p style="font-size:13px;font-family:'DM Mono',monospace;color:var(--text)">"<strong>Generate</strong> a one-day meal plan for an athlete that meets their dietary restrictions."</p>
+    </div>
+    <div class="hl" style="margin-top:10px">
+      <p>Essa revisão informa Claude: <strong>o que fazer</strong> (generate), <strong>o que criar</strong> (meal plan), e as <strong>restrições principais</strong> (1 dia, atleta, restrições alimentares).</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Verbos de ação recomendados</h3>
+    <div class="g3">
+      <div class="mini" style="text-align:center"><code>Escreva</code><br><code>Write</code></div>
+      <div class="mini" style="text-align:center"><code>Gere</code><br><code>Generate</code></div>
+      <div class="mini" style="text-align:center"><code>Crie</code><br><code>Create</code></div>
+      <div class="mini" style="text-align:center"><code>Identifique</code><br><code>Identify</code></div>
+      <div class="mini" style="text-align:center"><code>Analise</code><br><code>Analyze</code></div>
+      <div class="mini" style="text-align:center"><code>Liste</code><br><code>List</code></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3: ESPECIFICIDADE -->
+<div class="screen" id="s3">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — especificidade</div>
+    <ul>
+      <li><strong>2 tipos de diretrizes</strong>: qualidade da saída (sempre) + etapas de processo (tarefas complexas)</li>
+      <li>Diretrizes de saída controlam: <strong>extensão, formato, atributos, tom</strong></li>
+      <li>Etapas de processo forçam <strong>raciocínio completo</strong> antes de responder</li>
+      <li>Impacto típico: score <strong>quase dobra</strong> (3,9 → 7,8) com 5-6 diretrizes</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>📋 Especificidade</h2>
+    <p>Em vez de deixar tudo para a interpretação do modelo, forneça diretrizes claras que guiam Claude para o resultado exato que você quer.</p>
+    <div style="margin-top:10px"><span class="tag tb">Técnica #2</span><span class="tag ty">+3,9 pontos no score</span></div>
+  </div>
+  <div class="card">
+    <h3>Por que a especificidade importa?</h3>
+    <p>Sem diretrizes, Claude pode ir em inúmeras direções. Um pedido de "escreva um conto" pode gerar 200 ou 2.000 palavras, 1 ou 5 personagens, qualquer cenário imaginável.</p>
+    <div class="hl" style="margin-top:10px"><p>Ao adicionar diretrizes específicas, você dá a Claude um objetivo claro — melhorando drasticamente a consistência e qualidade do resultado.</p></div>
+  </div>
+  <div class="card">
+    <h3>2 tipos de diretrizes</h3>
+    <div class="g2" style="margin-top:4px">
+      <div class="mini">
+        <h4 style="color:var(--blue)">📐 Diretrizes de Qualidade de Saída</h4>
+        <p style="margin-bottom:8px">Lista as qualidades que o resultado final deve ter.</p>
+        <p style="font-size:12px;color:var(--text3);margin-bottom:4px">Controla:</p>
+        <ul style="font-size:12.5px">
+          <li>Extensão da resposta</li>
+          <li>Estrutura e formato</li>
+          <li>Atributos específicos a incluir</li>
+          <li>Tom e estilo</li>
+        </ul>
+        <p style="font-size:11px;color:var(--blue);margin-top:8px">Use em praticamente TODOS os prompts.</p>
+      </div>
+      <div class="mini">
+        <h4 style="color:var(--accent)">🪜 Etapas de Processo</h4>
+        <p style="margin-bottom:8px">Passos específicos que Claude deve seguir antes de responder.</p>
+        <p style="font-size:12px;color:var(--text3);margin-bottom:4px">Útil para:</p>
+        <ul style="font-size:12.5px">
+          <li>Problemas complexos</li>
+          <li>Tomada de decisão</li>
+          <li>Pensamento crítico</li>
+          <li>Múltiplas perspectivas</li>
+        </ul>
+        <p style="font-size:11px;color:var(--accent);margin-top:8px">Use para tarefas complexas.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Qual a diferença entre "diretriz de qualidade de saída" e "etapa de processo"?</div>
+    <div class="recall-hint">↓ tente lembrar antes de clicar</div>
+    <div class="recall-a"><strong>Qualidade de saída</strong> diz <em>como o resultado final deve ser</em> (formato, tom, itens incluídos). <strong>Etapa de processo</strong> diz <em>o que Claude deve pensar antes de responder</em> (passos de raciocínio). Saída = produto; processo = caminho.</div>
+  </div>
+
+  <div class="card">
+    <h3>Diretrizes no exemplo do plano alimentar (score: 3,9 → 7,8)</h3>
+    <pre><span class="c"># Adicionar ao prompt:</span>
+Guidelines:
+<span class="n">1.</span> Include accurate daily calorie amount
+<span class="n">2.</span> Show protein, fat, and carb amounts
+<span class="n">3.</span> Specify when to eat each meal
+<span class="n">4.</span> Use only foods that fit restrictions
+<span class="n">5.</span> List all portion sizes in grams
+<span class="n">6.</span> Keep budget-friendly if mentioned</pre>
+    <div class="hl teal" style="margin-top:8px"><p>Score dobrou de 3,9 para 7,8 simplesmente dizendo a Claude exatamente quais elementos incluir.</p></div>
+  </div>
+  <div class="card">
+    <h3>Etapas de processo — exemplo de análise</h3>
+    <p>Para analisar por que o desempenho de uma equipe de vendas caiu, em vez de deixar Claude se concentrar em uma só causa:</p>
+    <pre><span class="c"># Sem etapas: Claude foca em 1-2 causas aleatórias</span>
+
+<span class="c"># Com etapas de processo:</span>
+Before answering, analyze:
+<span class="n">1.</span> Market metrics and industry changes
+<span class="n">2.</span> Individual performance data
+<span class="n">3.</span> Organizational changes
+<span class="n">4.</span> Customer feedback trends
+<span class="n">5.</span> Then provide your conclusion</pre>
+  </div>
+  <div class="card">
+    <h3>Combinando as duas abordagens</h3>
+    <p>Aplicações profissionais geralmente usam ambas em conjunto: diretrizes de qualidade <strong>controlam o formato</strong>, etapas de processo <strong>garantem raciocínio completo</strong>.</p>
+  </div>
+</div>
+
+<!-- 4: XML -->
+<div class="screen" id="s4">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — tags XML</div>
+    <ul>
+      <li>Servem para <strong>separar instruções de dados</strong> em prompts longos</li>
+      <li>Use <strong>nomes descritivos</strong>: <code>&lt;sales_records&gt;</code>, não <code>&lt;data&gt;</code></li>
+      <li>Essenciais quando há <strong>muitas variáveis interpoladas</strong> ou tipos diferentes de conteúdo</li>
+      <li>Para prompts simples, ganho é pequeno; para complexos, é <strong>essencial</strong></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>🏷 Tags XML</h2>
+    <p>Quando seu prompt mistura instruções com dados, as tags XML criam delimitadores claros para Claude entender o que é o quê.</p>
+    <div style="margin-top:10px"><span class="tag tt">Técnica #3</span><span class="tag tv">Clareza estrutural</span></div>
+  </div>
+  <div class="card">
+    <h3>Por que a estrutura importa?</h3>
+    <p>Sem delimitadores claros, ao analisar 20 páginas de registros de vendas misturadas com instruções, Claude pode ter dificuldade em distinguir o que são seus dados e o que são suas instruções.</p>
+  </div>
+  <div class="card">
+    <h3>Sem vs Com tags XML</h3>
+    <div class="cmp-bad">
+      <div class="cmp-label">❌ Tudo misturado — confuso</div>
+      <pre style="margin:0;background:transparent;border:none;padding:0;font-size:12px">Debug this code using the docs below.
+def connect(host, port): return socket.connect(host, port)
+Parameters: host (str) - hostname, port (int) - port number
+Returns: connection object or raises ConnectionError</pre>
+    </div>
+    <div class="cmp-good">
+      <div class="cmp-label">✅ Com tags XML — estruturado e claro</div>
+      <div class="xml-demo">
+        <div class="xml-tag">&lt;my_code&gt;</div>
+        <div class="xml-content">def connect(host, port): return socket.connect(host, port)</div>
+        <div class="xml-tag">&lt;/my_code&gt;</div>
+        <div class="xml-tag" style="margin-top:6px">&lt;docs&gt;</div>
+        <div class="xml-content">Parameters: host (str) - hostname, port (int) - port number<br>Returns: connection object or raises ConnectionError</div>
+        <div class="xml-tag">&lt;/docs&gt;</div>
+        <div style="margin-top:8px;color:var(--text2)">Debug the code in &lt;my_code&gt; using &lt;docs&gt; as reference.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Qual nome de tag é melhor para dados de um atleta: <code>&lt;data&gt;</code> ou <code>&lt;athlete_information&gt;</code>? Por quê?</div>
+    <div class="recall-hint">↓ tente justificar antes de clicar</div>
+    <div class="recall-a"><strong>&lt;athlete_information&gt;</strong>. Nomes descritivos transmitem o <em>propósito</em> da seção, não só sua existência. Claude usa o nome da tag como sinal semântico — <code>&lt;data&gt;</code> não diz nada sobre o que está dentro.</div>
+  </div>
+
+  <div class="card">
+    <h3>Nomes de tags descritivos</h3>
+    <div class="g2">
+      <div>
+        <p style="font-size:12px;color:var(--text3);margin-bottom:8px">❌ Genérico demais:</p>
+        <div class="mini" style="margin-bottom:6px"><code style="color:var(--red)">&lt;data&gt;</code> — o que é isso?</div>
+        <div class="mini"><code style="color:var(--red)">&lt;text&gt;</code> — que tipo de texto?</div>
+      </div>
+      <div>
+        <p style="font-size:12px;color:var(--text3);margin-bottom:8px">✅ Descritivo e específico:</p>
+        <div class="mini" style="margin-bottom:6px"><code style="color:var(--green)">&lt;sales_records&gt;</code></div>
+        <div class="mini"><code style="color:var(--green)">&lt;athlete_information&gt;</code></div>
+      </div>
+    </div>
+    <p style="margin-top:10px;font-size:13px">Quanto mais descritivos os nomes das tags, melhor Claude entende a finalidade de cada seção.</p>
+  </div>
+  <div class="card">
+    <h3>Exemplo real — dados do atleta</h3>
+    <div class="xml-demo">
+      <div class="xml-tag">&lt;athlete_information&gt;</div>
+      <div class="xml-content">- Height: 6'2"<br>- Weight: 180 lbs<br>- Goal: Build muscle<br>- Dietary restrictions: Vegetarian</div>
+      <div class="xml-tag">&lt;/athlete_information&gt;</div>
+      <div style="margin-top:10px;color:var(--text2)">Generate a meal plan based on the athlete information above.</div>
+    </div>
+    <p style="margin-top:10px;font-size:13px;color:var(--text2)">As tags deixam claro que altura, peso, objetivo e restrições são dados relacionados que devem ser considerados <em>em conjunto</em>.</p>
+  </div>
+  <div class="card">
+    <h3>Quando usar tags XML</h3>
+    <ul>
+      <li>Incluindo grandes quantidades de contexto ou dados</li>
+      <li>Misturando tipos de conteúdo diferentes (código, docs, dados)</li>
+      <li>Prompts com múltiplas variáveis interpoladas</li>
+      <li>Quando a clareza de limites for crítica</li>
+    </ul>
+    <div class="hl" style="margin-top:10px"><p>Tags XML ficam cada vez mais valiosas conforme os prompts se tornam mais complexos. Para prompts simples, a melhoria pode ser pequena — para prompts complexos, é essencial.</p></div>
+  </div>
+</div>
+
+<!-- 5: FEW-SHOT -->
+<div class="screen" id="s5">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — few-shot</div>
+    <ul>
+      <li><strong>Mostrar > Explicar</strong>: dê pares entrada/saída em vez de descrever o formato</li>
+      <li><strong>One-shot</strong> = 1 exemplo; <strong>Multi-shot</strong> = vários (use para casos extremos)</li>
+      <li>Bons exemplos vêm das <strong>respostas com maior score</strong> da sua avaliação</li>
+      <li>Inclua <strong>contexto explicando por que</strong> o exemplo é bom — não só o par</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>🔫 Few-Shot (Exemplos)</h2>
+    <p>Forneça exemplos de pares entrada/saída para guiar Claude — especialmente útil para casos extremos e formatos específicos.</p>
+    <div style="margin-top:10px"><span class="tag to">Técnica #4</span><span class="tag tg">Mostra em vez de dizer</span></div>
+  </div>
+  <div class="card">
+    <h3>One-Shot vs Multi-Shot</h3>
+    <div class="g2">
+      <div class="mini">
+        <h4 style="color:var(--orange)">🔫 One-Shot</h4>
+        <p>Um único exemplo para estabelecer o padrão esperado.</p>
+        <p style="font-size:11px;color:var(--text3);margin-top:6px">Use quando um exemplo já é suficiente para demonstrar o padrão.</p>
+      </div>
+      <div class="mini">
+        <h4 style="color:var(--accent)">🔫🔫 Multi-Shot</h4>
+        <p>Vários exemplos cobrindo diferentes cenários.</p>
+        <p style="font-size:11px;color:var(--text3);margin-top:6px">Use para múltiplos casos extremos ou tipos de resposta diferentes.</p>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Caso real: análise de sentimentos com sarcasmo</h3>
+    <p style="margin-bottom:10px">Sem exemplos, Claude pode classificar sarcasmo como positivo:</p>
+    <div class="cmp-bad">
+      <div class="cmp-label">❌ Sarcasmo mal detectado</div>
+      <p style="font-size:13px;color:var(--text2)">"É, claro, esse foi o melhor filme que vi desde 'Plano 9 do Espaço Sideral'" → <span style="color:var(--red)">Classificado como Positivo ✗</span></p>
+    </div>
+    <p style="margin:10px 0;font-size:13px">Com exemplos no prompt:</p>
+    <div class="xml-demo">
+      <div class="xml-tag">&lt;examples&gt;</div>
+      <div class="xml-tag" style="padding-left:16px">&lt;sample_input&gt;</div>
+      <div class="xml-content" style="padding-left:32px">"Ótimo jogo hoje à noite!"</div>
+      <div class="xml-tag" style="padding-left:16px">&lt;/sample_input&gt;</div>
+      <div class="xml-tag" style="padding-left:16px">&lt;ideal_output&gt;</div>
+      <div class="xml-content" style="padding-left:32px">Positivo</div>
+      <div class="xml-tag" style="padding-left:16px">&lt;/ideal_output&gt;</div>
+      <br>
+      <div class="xml-tag" style="padding-left:16px">&lt;sample_input&gt;</div>
+      <div class="xml-content" style="padding-left:32px">"Ah, sim, eu realmente precisava de um atraso de voo hoje!" <span style="color:var(--text3)">(sarcasmo)</span></div>
+      <div class="xml-tag" style="padding-left:16px">&lt;/sample_input&gt;</div>
+      <div class="xml-tag" style="padding-left:16px">&lt;ideal_output&gt;</div>
+      <div class="xml-content" style="padding-left:32px">Negativo</div>
+      <div class="xml-tag" style="padding-left:16px">&lt;/ideal_output&gt;</div>
+      <div class="xml-tag">&lt;/examples&gt;</div>
+    </div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">De onde vêm os <em>melhores</em> exemplos para usar em few-shot?</div>
+    <div class="recall-hint">↓ tente lembrar antes de clicar</div>
+    <div class="recall-a">Das suas <strong>próprias avaliações</strong>: pegue os pares entrada/saída com pontuações mais altas (próximas de 10) e use-os como exemplos. Eles representam exatamente o que é "perfeito" para o seu caso.</div>
+  </div>
+
+  <div class="card">
+    <h3>Como encontrar bons exemplos nas avaliações</h3>
+    <div class="step"><div class="sn sv">1</div><div class="step-text">Execute o pipeline de avaliação no seu dataset</div></div>
+    <div class="step"><div class="sn so">2</div><div class="step-text">Procure os resultados com as <strong>pontuações mais altas</strong> (próximas de 10)</div></div>
+    <div class="step"><div class="sn sb">3</div><div class="step-text">Use esses pares de entrada/saída como exemplos no seu prompt</div></div>
+    <div class="step"><div class="sn sy">4</div><div class="step-text">Inclua exemplos que cobrem seus <strong>casos de falha mais comuns</strong></div></div>
+    <div class="hl" style="margin-top:8px"><p>Os melhores exemplos vêm das suas próprias avaliações — eles mostram exatamente o que é uma saída "perfeita" para o seu caso específico.</p></div>
+  </div>
+  <div class="card">
+    <h3>Adicionando contexto ao exemplo</h3>
+    <p>Não basta dar o par entrada/saída — explique <em>por que</em> a saída é boa:</p>
+    <div class="xml-demo" style="margin-top:10px">
+      <div class="xml-tag">&lt;ideal_output&gt;</div>
+      <div class="xml-content">[seu exemplo de saída aqui]</div>
+      <div class="xml-tag">&lt;/ideal_output&gt;</div>
+      <div style="margin-top:8px;color:var(--text2)">This example is well-structured, provides detailed information<br>on food choices and quantities, and aligns with the athlete's<br>goals and restrictions.</div>
+    </div>
+    <p style="margin-top:10px;font-size:13px">O contexto ajuda Claude a entender o raciocínio por trás das boas respostas, não apenas o formato.</p>
+  </div>
+  <div class="card">
+    <h3>Quando usar exemplos</h3>
+    <ul>
+      <li>Capturar casos extremos ou cenários atípicos (ex: sarcasmo)</li>
+      <li>Definir formatos de saída complexos (JSON com estrutura específica)</li>
+      <li>Demonstrar o estilo ou tom exato desejado</li>
+      <li>Lidar com entradas ambíguas</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 6: QUIZ -->
+<div class="screen" id="s6">
+  <div class="card">
+    <h2>🎮 Quiz Interativo</h2>
+    <p>Responda as perguntas para testar o que você aprendeu. Sem julgamento — errar é parte de fixar.</p>
+  </div>
+  <div class="quiz-progress">
+    <div class="qp-text">Pergunta <span id="qNow">1</span> / <span id="qTotal">10</span></div>
+    <div class="qp-bar"><div class="qp-fill" id="qFill"></div></div>
+    <div class="qp-text">Acertos: <span class="qp-score" id="qScore">0</span></div>
+  </div>
+  <div id="quizArea"></div>
+</div>
+
+<!-- 7: FLASHCARDS -->
+<div class="screen" id="s7">
+  <div class="card">
+    <h2>🃏 Flashcards de Revisão</h2>
+    <p>Clique em cada pergunta para revelar a resposta. Use depois do Quiz para reforçar.</p>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="nav-btn" onclick="expandAll(true)">Revelar todas</button>
+      <button class="nav-btn" onclick="expandAll(false)">Ocultar todas</button>
+    </div>
+  </div>
+  <div id="flashcards"></div>
+</div>
+
+<script>
+const allScreens = document.querySelectorAll('.screen');
+const allLinks = document.querySelectorAll('.nav a');
+function show(i,el){
+  allScreens.forEach(s=>s.classList.remove('on'));
+  allLinks.forEach(a=>a.classList.remove('active'));
+  document.getElementById('s'+i).classList.add('on');
+  if(el)el.classList.add('active');else allLinks[i].classList.add('active');
+  window.scrollTo(0,0);
+}
+function showN(i){show(i);}
+allLinks.forEach((a,i)=>{a.addEventListener('click',e=>{e.preventDefault();show(i,a);});});
+function applyHash(){var m=location.hash.match(/^#s(\d+)$/);if(m)show(parseInt(m[1]));}
+window.addEventListener('hashchange',applyHash);applyHash();
+
+/* FLASHCARDS */
+const cards=[
+  ["O que é engenharia de prompts?","Processo de pegar um prompt e aprimorá-lo iterativamente para obter resultados mais confiáveis e de maior qualidade, aplicando técnicas específicas de melhoria."],
+  ["Quais são os 5 passos do ciclo iterativo?","1) Definir objetivo, 2) Escrever prompt inicial, 3) Avaliar o prompt, 4) Aplicar uma técnica de engenharia, 5) Reavaliar e repetir."],
+  ["Por que começar com um prompt simples e 'ingênuo'?","Para estabelecer um baseline de comparação. Um score inicial de 2,3/10 é normal — o objetivo é medir o progresso de cada iteração."],
+  ["Qual a regra de ouro ao aplicar técnicas de engenharia?","Fazer uma alteração de cada vez. Assim você sabe exatamente qual técnica gerou a melhoria e pode entender o valor de cada uma."],
+  ["Quais são os 2 princípios da Técnica #1 (Clareza)?","Clareza: linguagem simples, sem ambiguidade. Objetividade: usar instruções (não perguntas), começar com verbos de ação como Escreva, Gere, Crie, Identifique."],
+  ["Qual o impacto da clareza no score do exemplo?","Score subiu de 2,3 para 3,9 apenas reestruturando a primeira frase — de 'What should this person eat?' para 'Generate a one-day meal plan for an athlete...'"],
+  ["Quais são os 2 tipos de diretrizes da Técnica #2 (Especificidade)?","1) Diretrizes de qualidade de saída: listam as qualidades do resultado final (sempre usar). 2) Etapas de processo: passos específicos para Claude seguir (usar em tarefas complexas)."],
+  ["Qual o impacto da especificidade no score do exemplo?","Score dobrou de 3,9 para 7,8 simplesmente adicionando 6 diretrizes específicas (calorias, macros, horários, porções etc.)."],
+  ["Quando as Tags XML são mais úteis?","Ao incluir grandes quantidades de dados, misturar diferentes tipos de conteúdo (código, docs, dados), ou quando a clareza de limites for crítica para o entendimento do prompt."],
+  ["Por que usar nomes descritivos nas tags XML?","Nomes descritivos como <athlete_information> ou <sales_records> ajudam Claude a entender a finalidade de cada seção melhor do que nomes genéricos como <data> ou <text>."],
+  ["Qual a diferença entre One-Shot e Multi-Shot?","One-Shot: um único exemplo para estabelecer o padrão. Multi-Shot: vários exemplos cobrindo diferentes cenários. Use multi-shot para múltiplos casos extremos ou tipos de resposta."],
+  ["Como encontrar bons exemplos para Few-Shot?","Execute o pipeline de avaliação e procure os resultados com pontuações mais altas (próximas de 10). Use esses pares de entrada/saída reais como exemplos no prompt."],
+  ["Por que adicionar contexto ao exemplo no Few-Shot?","Apenas dar o par entrada/saída não é suficiente. Explicar por que a saída é boa ajuda Claude a entender o raciocínio, não apenas copiar o formato."],
+  ["Para que casos o Few-Shot é especialmente eficaz?","Casos extremos (sarcasmo, ambiguidade), formatos de saída complexos (estruturas JSON específicas), demonstração de estilo/tom exato, e entradas com múltiplas interpretações possíveis."],
+  ["Qual é a progressão de scores ao aplicar todas as técnicas?","Inicial (vago): ~2,3 → + Clareza: ~3,9 → + Especificidade: ~7,8 → + XML + Few-Shot: 9+. Cada técnica acumula melhoria mensurável."],
+];
+
+const fc=document.getElementById('flashcards');
+cards.forEach(([q,a],i)=>{
+  const d=document.createElement('div');
+  d.className='fc';
+  d.innerHTML=`<div class="fq">${q}</div><div class="fh">↓ clique para ver a resposta</div><div class="fa" id="fa${i}">${a}</div>`;
+  d.onclick=()=>{
+    const ans=document.getElementById('fa'+i);
+    ans.classList.toggle('open');
+    d.classList.toggle('open');
+    d.querySelector('.fh').style.display=ans.classList.contains('open')?'none':'block';
+  };
+  fc.appendChild(d);
+});
+function expandAll(open){
+  document.querySelectorAll('.fa').forEach(a=>{open?a.classList.add('open'):a.classList.remove('open');});
+  document.querySelectorAll('.fc').forEach(c=>{open?c.classList.add('open'):c.classList.remove('open');});
+  document.querySelectorAll('.fh').forEach(h=>{h.style.display=open?'none':'block';});
+}
+
+/* QUIZ */
+const quizQuestions=[
+  {
+    q:"Qual é a regra de ouro ao iterar um prompt?",
+    opts:[
+      "Aplicar todas as técnicas de uma vez para acelerar",
+      "Aplicar uma técnica por vez e medir o impacto",
+      "Reescrever do zero a cada iteração",
+      "Pular a avaliação se o prompt parece bom"
+    ],
+    correct:1,
+    why:"Aplicando uma técnica por vez você isola o efeito e descobre exatamente o que melhorou (ou piorou). Mudar tudo junto te deixa cego sobre o que funcionou."
+  },
+  {
+    q:"Um score inicial de 2,3/10 indica que:",
+    opts:[
+      "Você precisa começar de novo com outro prompt",
+      "É um sinal normal — serve como baseline",
+      "O modelo está com algum problema",
+      "Você deve abandonar essa tarefa"
+    ],
+    correct:1,
+    why:"Score baixo na primeira tentativa é esperado. O objetivo do prompt 'ingênuo' é justamente ter um ponto de partida para medir progresso."
+  },
+  {
+    q:"Qual frase aplica MELHOR a técnica de Clareza/Objetividade?",
+    opts:[
+      "Eu queria ver umas ideias de coisas pra comer",
+      "O que seria bom como refeição saudável?",
+      "Gere um plano alimentar de 1 dia para um atleta vegetariano",
+      "Me ajuda com comida"
+    ],
+    correct:2,
+    why:"Verbo de ação no início (Gere), objeto claro (plano alimentar), restrições explícitas (1 dia, atleta, vegetariano). As outras são perguntas vagas ou pedidos abertos."
+  },
+  {
+    q:"'Diretrizes de qualidade de saída' servem para controlar:",
+    opts:[
+      "O processo de raciocínio do modelo",
+      "Extensão, formato, atributos e tom da resposta",
+      "A velocidade da resposta",
+      "Quantos tokens o modelo usa"
+    ],
+    correct:1,
+    why:"Diretrizes de saída descrevem como o resultado final deve ser. Quem controla raciocínio são as 'etapas de processo' — confunde-se fácil, mas são coisas distintas."
+  },
+  {
+    q:"Quando usar 'etapas de processo' em vez de só diretrizes de saída?",
+    opts:[
+      "Sempre, em qualquer prompt",
+      "Apenas em prompts curtos",
+      "Em tarefas complexas que exigem raciocínio antes da resposta",
+      "Quando o modelo está respondendo lento"
+    ],
+    correct:2,
+    why:"Etapas de processo forçam Claude a considerar várias dimensões antes de concluir — útil em análises, decisões ou problemas multifatoriais."
+  },
+  {
+    q:"Qual nome de tag XML é melhor?",
+    opts:[
+      "<data>",
+      "<input>",
+      "<sales_records>",
+      "<text>"
+    ],
+    correct:2,
+    why:"Nomes descritivos como <sales_records> ou <athlete_information> sinalizam o propósito da seção. Nomes genéricos não ajudam o modelo a entender o conteúdo."
+  },
+  {
+    q:"Tags XML são MAIS valiosas em prompts:",
+    opts:[
+      "Curtos e simples",
+      "Que misturam instruções com grandes blocos de dados ou múltiplos tipos de conteúdo",
+      "Com perguntas casuais",
+      "Sem variáveis interpoladas"
+    ],
+    correct:1,
+    why:"Em prompts simples, o ganho é mínimo. Conforme você adiciona dados longos, código, docs e variáveis interpoladas, a separação clara passa a ser essencial."
+  },
+  {
+    q:"Para detectar sarcasmo em análise de sentimentos, a melhor técnica é:",
+    opts:[
+      "Aumentar a temperatura do modelo",
+      "Few-Shot com exemplos sarcásticos rotulados como Negativo",
+      "Pedir educadamente para o modelo prestar atenção",
+      "Usar tags XML"
+    ],
+    correct:1,
+    why:"Casos extremos como sarcasmo são difíceis de descrever em palavras — mas fáceis de mostrar com exemplos. Few-shot é o atalho ideal aqui."
+  },
+  {
+    q:"De onde vêm os MELHORES exemplos para Few-Shot?",
+    opts:[
+      "Do próprio modelo, gerados aleatoriamente",
+      "Da documentação oficial",
+      "Das saídas com pontuação mais alta nas suas próprias avaliações",
+      "De prompts de outros usuários"
+    ],
+    correct:2,
+    why:"Os melhores exemplos refletem exatamente o que é 'bom' para a sua tarefa específica. Pegar os outputs com score alto da sua avaliação é o método de ouro."
+  },
+  {
+    q:"Qual é a progressão típica de scores ao aplicar as 4 técnicas?",
+    opts:[
+      "Sempre 10/10 desde a primeira tentativa",
+      "~2,3 → ~3,9 → ~7,8 → 9+",
+      "Score sobe e desce sem padrão",
+      "Sempre +0,5 por técnica"
+    ],
+    correct:1,
+    why:"Cada técnica adiciona ganho mensurável: clareza (~+1,6), especificidade (~+3,9), XML+few-shot (~+1,5). O efeito é cumulativo."
+  },
+  {
+    q:"Por que escrever um prompt deliberadamente simples e 'ingênuo' como ponto de partida?",
+    opts:[
+      "Para economizar tokens da API durante o desenvolvimento",
+      "Para estabelecer um baseline de comparação e medir melhorias",
+      "Porque o modelo entende melhor pedidos curtos",
+      "Para testar se a API está respondendo corretamente"
+    ],
+    correct:1,
+    why:"O prompt ingênuo é o seu ponto zero — você precisa dele pra medir o ganho de cada técnica aplicada depois. Sem baseline, você não sabe se está melhorando ou só se enganando."
+  },
+  {
+    q:"Qual é a diferença entre One-Shot e Multi-Shot?",
+    opts:[
+      "One-shot é mais rápido; multi-shot é mais lento",
+      "One-shot usa 1 exemplo; multi-shot usa vários para cobrir cenários distintos",
+      "One-shot é para texto; multi-shot é para código",
+      "One-shot funciona melhor em modelos pequenos"
+    ],
+    correct:1,
+    why:"One-shot serve quando 1 exemplo já demonstra o padrão. Multi-shot é necessário quando você tem múltiplos casos extremos ou tipos de resposta diferentes que precisam ser cobertos."
+  },
+  {
+    q:"Por que começar a primeira frase do prompt com um VERBO de ação em vez de uma pergunta?",
+    opts:[
+      "Verbos consomem menos tokens que perguntas",
+      "Instruções diretas reduzem ambiguidade e dizem ao modelo o que fazer",
+      "Perguntas confundem completamente o modelo",
+      "É uma regra obrigatória da API"
+    ],
+    correct:1,
+    why:"Perguntas vagas como 'O que seria bom...?' deixam o modelo escolher entre múltiplas interpretações. Verbos como 'Gere', 'Identifique' ou 'Analise' transformam o prompt em uma instrução clara — o que fazer, como fazer e o que entregar."
+  },
+  {
+    q:"Quando é mais eficaz COMBINAR diretrizes de qualidade de saída + etapas de processo no mesmo prompt?",
+    opts:[
+      "Nunca — escolha apenas uma das duas",
+      "Em prompts profissionais que exigem tanto raciocínio completo quanto formato controlado",
+      "Apenas em prompts criativos como escrita de ficção",
+      "Só quando o modelo não está respondendo bem"
+    ],
+    correct:1,
+    why:"Aplicações reais geralmente precisam das duas: as etapas de processo garantem que Claude pense em todas as dimensões antes de responder, enquanto as diretrizes de saída controlam exatamente o formato final do resultado."
+  },
+  {
+    q:"No Few-Shot, por que adicionar uma EXPLICAÇÃO ao lado do exemplo (e não só o par entrada/saída)?",
+    opts:[
+      "Para deixar o prompt mais longo e parecer profissional",
+      "Para que Claude entenda o raciocínio por trás da boa resposta, não só copie o formato",
+      "Porque a API exige um campo de descrição",
+      "Para o modelo aprender o tom de voz do desenvolvedor"
+    ],
+    correct:1,
+    why:"O par entrada/saída sozinho mostra o 'o quê'. A explicação mostra o 'por quê' — ajuda Claude a generalizar o padrão para novos casos em vez de só reproduzir o que viu."
+  }
+];
+
+function shuffleArr(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function buildActiveQ(){
+  return shuffleArr(quizQuestions).map(q=>{
+    const indexed=q.opts.map((opt,i)=>({opt,isCorrect:i===q.correct}));
+    const shuffled=shuffleArr(indexed);
+    return {q:q.q,opts:shuffled.map(x=>x.opt),correct:shuffled.findIndex(x=>x.isCorrect),why:q.why};
+  });
+}
+let activeQ=buildActiveQ();
+let qIdx=0,qScore=0;
+const quizArea=document.getElementById('quizArea');
+document.getElementById('qTotal').textContent=activeQ.length;
+
+function renderQuiz(){
+  if(qIdx>=activeQ.length){renderResult();return;}
+  const q=activeQ[qIdx];
+  document.getElementById('qNow').textContent=qIdx+1;
+  document.getElementById('qFill').style.width=((qIdx)/activeQ.length*100)+'%';
+  const letters=['A','B','C','D'];
+  quizArea.innerHTML=`
+    <div class="quiz-card">
+      <div class="quiz-num">Pergunta ${qIdx+1}</div>
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-opts">
+        ${q.opts.map((o,i)=>`<button class="quiz-opt" data-i="${i}"><span class="quiz-opt-letter">${letters[i]}</span><span>${o}</span></button>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="qFeedback"></div>
+      <div class="quiz-actions">
+        <div></div>
+        <button class="quiz-next" id="qNext" disabled>${qIdx===activeQ.length-1?'Ver resultado':'Próxima →'}</button>
+      </div>
+    </div>
+  `;
+  const opts=quizArea.querySelectorAll('.quiz-opt');
+  const feedback=document.getElementById('qFeedback');
+  const nextBtn=document.getElementById('qNext');
+  opts.forEach(opt=>{
+    opt.addEventListener('click',()=>{
+      const chosen=parseInt(opt.dataset.i);
+      const correct=q.correct;
+      opts.forEach(o=>o.classList.add('disabled'));
+      opts[correct].classList.add('correct');
+      if(chosen===correct){
+        qScore++;
+        feedback.className='quiz-feedback show ok';
+        feedback.innerHTML='<strong>✓ Certo!</strong> '+q.why;
+      }else{
+        opt.classList.add('wrong');
+        feedback.className='quiz-feedback show no';
+        feedback.innerHTML='<strong>✗ Quase.</strong> A correta é <strong>'+letters[correct]+'</strong>. '+q.why;
+      }
+      document.getElementById('qScore').textContent=qScore;
+      nextBtn.disabled=false;
+    });
+  });
+  nextBtn.addEventListener('click',()=>{qIdx++;renderQuiz();});
+}
+
+function renderResult(){
+  document.getElementById('qFill').style.width='100%';
+  const pct=Math.round(qScore/activeQ.length*100);
+  let msg;
+  if(pct===100)msg='🏆 Impecável! Conteúdo dominado.';
+  else if(pct>=80)msg='🔥 Muito bem! Você fixou o essencial.';
+  else if(pct>=60)msg='👍 Bom! Vale revisar os pontos que escapou.';
+  else if(pct>=40)msg='📚 Mediano — recomendo reler antes de tentar de novo.';
+  else msg='🌱 Vamos com calma — releia o material e volte aqui.';
+  quizArea.innerHTML=`
+    <div class="quiz-card quiz-result">
+      <div class="quiz-result-score">${qScore}/${activeQ.length}</div>
+      <div class="quiz-result-label">${pct}% de acertos</div>
+      <div class="quiz-result-msg">${msg}</div>
+      <button class="quiz-next" onclick="restartQuiz()">↻ Tentar novamente</button>
+    </div>
+  `;
+}
+
+function restartQuiz(){qIdx=0;qScore=0;activeQ=buildActiveQ();document.getElementById('qScore').textContent='0';renderQuiz();}
+
+renderQuiz();
+</script>
+</body>
+</html>

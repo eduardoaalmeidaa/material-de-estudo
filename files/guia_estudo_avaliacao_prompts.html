@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia de Estudos — Avaliação de Prompts</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0d10;
+    --surface: #13151a;
+    --surface2: #1a1d24;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #dde3f0;
+    --text2: #8891a8;
+    --text3: #4a5168;
+    --accent: #00d4aa;
+    --accent2: #33ddb8;
+    --purple: #9b7cf8;
+    --blue: #5ba3f5;
+    --amber: #f0b429;
+    --red: #f06b6b;
+    --pink: #e879a8;
+    --green: #34d399;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;line-height:1.6}
+
+  /* NAV */
+  .nav{position:sticky;top:0;z-index:100;background:rgba(11,13,16,0.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;gap:0;overflow-x:auto}
+  .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:var(--text);padding-right:18px;border-right:1px solid var(--border);margin-right:8px;white-space:nowrap;letter-spacing:-0.02em;line-height:48px}
+  .nav a{display:flex;align-items:center;gap:5px;padding:0 13px;height:48px;font-size:12.5px;font-weight:400;color:var(--text3);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+  .nav a:hover{color:var(--text2)}
+  .nav a.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+  /* SCREENS */
+  .screen{display:none;padding:2rem 1.5rem;max-width:860px;margin:0 auto}
+  .screen.on{display:block}
+
+  /* CARDS */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:1.25rem 1.5rem;margin-bottom:14px;transition:border-color .15s}
+  .card:hover{border-color:var(--border2)}
+
+  /* TYPE */
+  h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;letter-spacing:-0.03em;margin-bottom:8px}
+  h2{font-family:'Syne',sans-serif;font-size:19px;font-weight:700;letter-spacing:-0.02em;margin-bottom:10px}
+  h3{font-size:14px;font-weight:500;margin-bottom:8px;color:var(--text)}
+  p{font-size:14px;color:var(--text2);line-height:1.65}
+  ul,ol{padding-left:1.25rem}
+  li{font-size:14px;color:var(--text2);margin-bottom:4px}
+  strong{color:var(--text);font-weight:500}
+  code{font-family:'DM Mono',monospace;font-size:12px;background:rgba(0,212,170,0.1);color:var(--accent);padding:1px 5px;border-radius:4px}
+  pre{font-family:'DM Mono',monospace;font-size:12.5px;background:var(--surface2);border:1px solid var(--border);padding:14px 16px;border-radius:10px;overflow-x:auto;line-height:1.75;margin:10px 0;color:#a8c4e8}
+  pre .c{color:var(--text3)}
+  pre .k{color:var(--purple)}
+  pre .s{color:var(--green)}
+  pre .n{color:var(--blue)}
+  pre .cm{color:var(--accent)}
+
+  /* TAGS */
+  .tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 9px;border-radius:20px;margin:0 4px 4px 0}
+  .tg{background:rgba(0,212,170,0.12);color:var(--accent);border:1px solid rgba(0,212,170,0.2)}
+  .tp{background:rgba(155,124,248,0.12);color:var(--purple);border:1px solid rgba(155,124,248,0.2)}
+  .ta{background:rgba(240,180,41,0.12);color:var(--amber);border:1px solid rgba(240,180,41,0.2)}
+  .tr{background:rgba(240,107,107,0.12);color:var(--red);border:1px solid rgba(240,107,107,0.2)}
+  .tb{background:rgba(91,163,245,0.12);color:var(--blue);border:1px solid rgba(91,163,245,0.2)}
+
+  /* HIGHLIGHTS */
+  .hl{border-left:3px solid var(--accent);background:rgba(0,212,170,0.06);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0}
+  .hl p{color:var(--accent2);font-size:13px}
+  .hl.warn{border-left-color:var(--amber);background:rgba(240,180,41,0.06)}
+  .hl.warn p{color:var(--amber)}
+  .hl.danger{border-left-color:var(--red);background:rgba(240,107,107,0.06)}
+  .hl.danger p{color:var(--red)}
+  .hl.purple{border-left-color:var(--purple);background:rgba(155,124,248,0.07)}
+  .hl.purple p{color:var(--purple)}
+
+  /* GRIDS */
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .mini{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:12px 14px}
+  .mini h4{font-size:13px;font-weight:500;margin-bottom:6px;color:var(--text)}
+  .mini p,.mini li{font-size:12.5px}
+
+  /* STEPS */
+  .step{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+  .sn{min-width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;font-family:'Syne',sans-serif}
+  .sg{background:rgba(0,212,170,0.15);color:var(--accent)}
+  .sp{background:rgba(155,124,248,0.15);color:var(--purple)}
+  .sb{background:rgba(91,163,245,0.15);color:var(--blue)}
+  .sa{background:rgba(240,180,41,0.15);color:var(--amber)}
+  .sr{background:rgba(240,107,107,0.15);color:var(--red)}
+  .step-text{font-size:14px;color:var(--text2);padding-top:4px}
+
+  /* OPTION CARDS */
+  .opt{border-radius:10px;padding:14px 16px;margin-bottom:10px;border:1px solid}
+  .opt-bad{background:rgba(240,107,107,0.05);border-color:rgba(240,107,107,0.2)}
+  .opt-mid{background:rgba(240,180,41,0.05);border-color:rgba(240,180,41,0.2)}
+  .opt-good{background:rgba(0,212,170,0.05);border-color:rgba(0,212,170,0.25)}
+  .opt-label{font-size:12px;font-weight:600;font-family:'Syne',sans-serif;margin-bottom:6px}
+  .opt-bad .opt-label{color:var(--red)}
+  .opt-mid .opt-label{color:var(--amber)}
+  .opt-good .opt-label{color:var(--accent)}
+
+  /* CLASSIFIER CARDS */
+  .clf{border-radius:10px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--border);background:var(--surface2)}
+  .clf-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .clf-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px}
+
+  /* SCORE VIZ */
+  .score-bar{height:6px;border-radius:3px;background:var(--surface2);margin:6px 0;overflow:hidden}
+  .score-fill{height:100%;border-radius:3px;transition:width .4s}
+
+  /* FLASHCARDS */
+  .fc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+  .fc:hover{border-color:rgba(0,212,170,0.3)}
+  .fc.open{border-color:rgba(0,212,170,0.4)}
+  .fc .fq{font-size:14px;font-weight:500;color:var(--text)}
+  .fc .fh{font-size:11px;color:var(--text3);margin-top:5px}
+  .fc .fa{font-size:13.5px;color:var(--text2);margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:none;line-height:1.7}
+  .fc .fa.open{display:block}
+
+  /* TL;DR PRA FIXAR */
+  .tldr{background:linear-gradient(135deg,rgba(0,212,170,0.10),rgba(232,121,168,0.06));border:1px solid rgba(0,212,170,0.25);border-radius:14px;padding:16px 18px;margin-bottom:14px;position:relative;overflow:hidden}
+  .tldr::before{content:'';position:absolute;left:0;top:0;width:4px;height:100%;background:linear-gradient(180deg,var(--accent),var(--pink))}
+  .tldr-label{display:inline-flex;align-items:center;gap:6px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  .tldr-label::before{content:'🎯';font-size:13px}
+  .tldr h3{font-size:15px;color:var(--text);margin-bottom:8px;font-weight:600}
+  .tldr ul{padding-left:1.1rem;margin:0}
+  .tldr li{font-size:13px;color:var(--text);margin-bottom:6px;line-height:1.55}
+  .tldr li::marker{color:var(--accent)}
+  .tldr li strong{color:var(--accent2);font-weight:600}
+
+  /* INLINE QUIZ — recall ativo */
+  .recall{background:var(--surface2);border:1px solid rgba(45,212,191,0.25);border-radius:11px;padding:13px 16px;margin:14px 0;cursor:pointer;transition:all .15s;position:relative}
+  .recall:hover{border-color:rgba(45,212,191,0.5);background:#1c2230}
+  .recall-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .recall-icon{width:22px;height:22px;border-radius:50%;background:rgba(45,212,191,0.15);color:#2dd4bf;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+  .recall-label{font-family:'Syne',sans-serif;font-size:10.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#2dd4bf}
+  .recall-q{font-size:13.5px;color:var(--text);font-weight:500;line-height:1.5}
+  .recall-a{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(45,212,191,0.25);font-size:13px;color:var(--text2);line-height:1.6}
+  .recall.open .recall-a{display:block}
+  .recall-hint{font-size:11px;color:var(--text3);margin-top:6px}
+  .recall.open .recall-hint{display:none}
+
+  /* QUIZ MODE */
+  .quiz-progress{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:14px}
+  .qp-bar{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+  .qp-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--pink));border-radius:4px;transition:width .4s ease;width:0%}
+  .qp-text{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);white-space:nowrap}
+  .qp-score{font-family:'Syne',sans-serif;font-weight:600;color:var(--accent2)}
+
+  .quiz-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:14px}
+  .quiz-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px}
+  .quiz-q{font-size:16px;color:var(--text);font-weight:500;line-height:1.5;margin-bottom:14px}
+  .quiz-opts{display:flex;flex-direction:column;gap:8px}
+  .quiz-opt{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;transition:all .15s;font-size:13.5px;color:var(--text2);display:flex;align-items:center;gap:10px;text-align:left}
+  .quiz-opt:hover{border-color:var(--border2);background:#22262f;color:var(--text)}
+  .quiz-opt-letter{width:24px;height:24px;border-radius:6px;background:var(--bg);color:var(--text3);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:12px;font-weight:600;flex-shrink:0;transition:all .15s}
+  .quiz-opt:hover .quiz-opt-letter{background:rgba(0,212,170,0.15);color:var(--accent)}
+  .quiz-opt.correct{border-color:rgba(52,211,153,0.5);background:rgba(52,211,153,0.08);color:var(--text)}
+  .quiz-opt.correct .quiz-opt-letter{background:rgba(52,211,153,0.2);color:var(--green)}
+  .quiz-opt.wrong{border-color:rgba(240,107,107,0.5);background:rgba(240,107,107,0.08);color:var(--text)}
+  .quiz-opt.wrong .quiz-opt-letter{background:rgba(240,107,107,0.2);color:var(--red)}
+  .quiz-opt.disabled{cursor:default;pointer-events:none;opacity:0.55}
+  .quiz-feedback{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.6}
+  .quiz-feedback.show{display:block}
+  .quiz-feedback.ok{background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.3);color:#86efac}
+  .quiz-feedback.no{background:rgba(240,107,107,0.06);border:1px solid rgba(240,107,107,0.3);color:#fca5a5}
+  .quiz-feedback strong{color:inherit;font-weight:600}
+  .quiz-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+  .quiz-next{padding:9px 18px;font-size:13px;font-weight:500;background:var(--accent);color:#0b0d10;border:none;border-radius:8px;cursor:pointer;font-family:'Syne',sans-serif;transition:all .15s}
+  .quiz-next:hover{background:var(--accent2)}
+  .quiz-next:disabled{background:var(--surface2);color:var(--text3);cursor:not-allowed}
+
+  .quiz-result{text-align:center;padding:2rem 1.5rem}
+  .quiz-result-score{font-family:'Syne',sans-serif;font-size:56px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;line-height:1}
+  .quiz-result-label{color:var(--text2);font-size:14px;margin-bottom:18px}
+  .quiz-result-msg{color:var(--text);font-size:15px;font-weight:500;margin-bottom:18px}
+
+  /* PIPELINE VIZ */
+  .pipe-step{display:flex;gap:14px;margin-bottom:0;position:relative}
+  .pipe-line{display:flex;flex-direction:column;align-items:center;gap:0}
+  .pipe-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+  .pipe-connector{width:2px;flex:1;min-height:30px;background:var(--border2)}
+  .pipe-content{padding-bottom:20px;flex:1}
+  .pipe-step:last-child .pipe-connector{display:none}
+
+  .nav-btn{font-size:12px;padding:5px 12px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s}
+  .nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  @media(max-width:600px){.g2,.g3{grid-template-columns:1fr}.screen{padding:1.25rem 1rem}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="nav-logo">Avaliação de Prompts</span>
+  <a href="#" class="active" onclick="show(0,this)">🗺 Visão Geral</a>
+  <a href="#" onclick="show(1,this)">⚙️ Eng. vs Aval.</a>
+  <a href="#" onclick="show(2,this)">🔁 Pipeline 5 Etapas</a>
+  <a href="#" onclick="show(3,this)">🗂 Dataset</a>
+  <a href="#" onclick="show(4,this)">🤖 Classificadores</a>
+  <a href="#" onclick="show(5,this)">✅ Avaliação de Código</a>
+  <a href="#" onclick="show(6,this)">🎮 Quiz</a>
+  <a href="#" onclick="show(7,this)">🃏 Flashcards</a>
+</nav>
+
+<!-- 0: VISÃO GERAL -->
+<div class="screen on" id="s0">
+  <div class="card">
+    <h1>Avaliação de Prompts</h1>
+    <p>Como medir, testar e melhorar prompts de forma sistemática e objetiva.</p>
+    <div style="margin-top:1.5rem">
+      <svg width="100%" viewBox="0 0 780 370" style="font-family:'DM Sans',sans-serif">
+        <!-- Background glow -->
+        <circle cx="390" cy="185" r="70" fill="rgba(0,212,170,0.04)"/>
+        <!-- Centro -->
+        <rect x="278" y="155" width="224" height="60" rx="12" fill="rgba(0,212,170,0.1)" stroke="rgba(0,212,170,0.35)" stroke-width="1"/>
+        <text x="390" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#00d4aa" font-family="Syne,sans-serif">Pipeline de Avaliação</text>
+        <text x="390" y="198" text-anchor="middle" font-size="11" fill="rgba(0,212,170,0.6)">Medição objetiva de prompts</text>
+
+        <!-- Node: Eng vs Aval -->
+        <g style="cursor:pointer" onclick="showN(1)">
+          <rect x="14" y="20" width="155" height="52" rx="9" fill="rgba(155,124,248,0.08)" stroke="rgba(155,124,248,0.3)" stroke-width="1"/>
+          <text x="92" y="40" text-anchor="middle" font-size="12" font-weight="500" fill="#9b7cf8">⚙️ Eng. vs Avaliação</text>
+          <text x="92" y="58" text-anchor="middle" font-size="10" fill="rgba(155,124,248,0.6)">Engenharia + métricas</text>
+        </g>
+        <!-- Node: Pipeline -->
+        <g style="cursor:pointer" onclick="showN(2)">
+          <rect x="14" y="110" width="155" height="52" rx="9" fill="rgba(0,212,170,0.08)" stroke="rgba(0,212,170,0.3)" stroke-width="1"/>
+          <text x="92" y="130" text-anchor="middle" font-size="12" font-weight="500" fill="#00d4aa">🔁 Pipeline 5 Etapas</text>
+          <text x="92" y="148" text-anchor="middle" font-size="10" fill="rgba(0,212,170,0.6)">Fluxo de avaliação</text>
+        </g>
+        <!-- Node: Dataset -->
+        <g style="cursor:pointer" onclick="showN(3)">
+          <rect x="14" y="200" width="155" height="52" rx="9" fill="rgba(91,163,245,0.08)" stroke="rgba(91,163,245,0.3)" stroke-width="1"/>
+          <text x="92" y="220" text-anchor="middle" font-size="12" font-weight="500" fill="#5ba3f5">🗂 Dataset de Avaliação</text>
+          <text x="92" y="238" text-anchor="middle" font-size="10" fill="rgba(91,163,245,0.6)">Geração automática</text>
+        </g>
+        <!-- Node: Opções teste -->
+        <g style="cursor:pointer" onclick="showN(1)">
+          <rect x="14" y="290" width="155" height="52" rx="9" fill="rgba(240,180,41,0.08)" stroke="rgba(240,180,41,0.3)" stroke-width="1"/>
+          <text x="92" y="310" text-anchor="middle" font-size="12" font-weight="500" fill="#f0b429">⚠️ 3 Opções de Teste</text>
+          <text x="92" y="328" text-anchor="middle" font-size="10" fill="rgba(240,180,41,0.6)">Armadilhas comuns</text>
+        </g>
+
+        <!-- Node: Classificadores -->
+        <g style="cursor:pointer" onclick="showN(4)">
+          <rect x="611" y="20" width="155" height="52" rx="9" fill="rgba(240,107,107,0.08)" stroke="rgba(240,107,107,0.3)" stroke-width="1"/>
+          <text x="689" y="40" text-anchor="middle" font-size="12" font-weight="500" fill="#f06b6b">🤖 Classificadores</text>
+          <text x="689" y="58" text-anchor="middle" font-size="10" fill="rgba(240,107,107,0.6)">Código, modelo, humano</text>
+        </g>
+        <!-- Node: Grade by model -->
+        <g style="cursor:pointer" onclick="showN(4)">
+          <rect x="611" y="110" width="155" height="52" rx="9" fill="rgba(155,124,248,0.08)" stroke="rgba(155,124,248,0.3)" stroke-width="1"/>
+          <text x="689" y="130" text-anchor="middle" font-size="12" font-weight="500" fill="#9b7cf8">🧪 Grade by Model</text>
+          <text x="689" y="148" text-anchor="middle" font-size="10" fill="rgba(155,124,248,0.6)">Pontuação 1–10</text>
+        </g>
+        <!-- Node: Validação código -->
+        <g style="cursor:pointer" onclick="showN(5)">
+          <rect x="611" y="200" width="155" height="52" rx="9" fill="rgba(52,211,153,0.08)" stroke="rgba(52,211,153,0.3)" stroke-width="1"/>
+          <text x="689" y="220" text-anchor="middle" font-size="12" font-weight="500" fill="#34d399">✅ Validação Sintaxe</text>
+          <text x="689" y="238" text-anchor="middle" font-size="10" fill="rgba(52,211,153,0.6)">Python, JSON, Regex</text>
+        </g>
+        <!-- Node: Score combinado -->
+        <g style="cursor:pointer" onclick="showN(5)">
+          <rect x="611" y="290" width="155" height="52" rx="9" fill="rgba(0,212,170,0.08)" stroke="rgba(0,212,170,0.3)" stroke-width="1"/>
+          <text x="689" y="310" text-anchor="middle" font-size="12" font-weight="500" fill="#00d4aa">📊 Score Combinado</text>
+          <text x="689" y="328" text-anchor="middle" font-size="10" fill="rgba(0,212,170,0.6)">(modelo + sintaxe) / 2</text>
+        </g>
+
+        <!-- Connectors L -->
+        <line x1="169" y1="46" x2="276" y2="172" stroke="rgba(155,124,248,0.2)" stroke-width="1"/>
+        <line x1="169" y1="136" x2="276" y2="180" stroke="rgba(0,212,170,0.2)" stroke-width="1"/>
+        <line x1="169" y1="226" x2="276" y2="184" stroke="rgba(91,163,245,0.2)" stroke-width="1"/>
+        <line x1="169" y1="316" x2="276" y2="190" stroke="rgba(240,180,41,0.2)" stroke-width="1"/>
+        <!-- Connectors R -->
+        <line x1="611" y1="46" x2="503" y2="172" stroke="rgba(240,107,107,0.2)" stroke-width="1"/>
+        <line x1="611" y1="136" x2="503" y2="180" stroke="rgba(155,124,248,0.2)" stroke-width="1"/>
+        <line x1="611" y1="226" x2="503" y2="184" stroke="rgba(52,211,153,0.2)" stroke-width="1"/>
+        <line x1="611" y1="316" x2="503" y2="190" stroke="rgba(0,212,170,0.2)" stroke-width="1"/>
+      </svg>
+    </div>
+  </div>
+  <div class="hl">
+    <p>👆 Clique em qualquer nó do mapa ou use os botões no menu para estudar cada tópico.</p>
+  </div>
+</div>
+
+<!-- 1: ENG vs AVAL -->
+<div class="screen" id="s1">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — engenharia vs avaliação</div>
+    <ul>
+      <li><strong>Engenharia</strong> cria o prompt; <strong>avaliação</strong> mede se ele funciona</li>
+      <li>3 opções após escrever: testar 1x (ruim), testar alguns (médio), <strong>pipeline completo (ideal)</strong></li>
+      <li>Usuários reais sempre encontram casos que você <em>nunca</em> imaginou</li>
+      <li>A abordagem orientada a dados gera <strong>comparação objetiva</strong> entre versões</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>⚙️ Engenharia vs Avaliação de Prompts</h2>
+    <div class="g2" style="margin-top:12px">
+      <div class="mini">
+        <h4 style="color:var(--purple)">🔧 Engenharia de Prompts</h4>
+        <p style="margin-bottom:8px">Conjunto de ferramentas para <strong>criar</strong> prompts eficazes.</p>
+        <ul>
+          <li>Prompts few-shot (com exemplos)</li>
+          <li>Estruturação com tags XML</li>
+          <li>Técnicas de formatação</li>
+          <li>Instruções de tom e estilo</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h4 style="color:var(--accent)">📊 Avaliação de Prompts</h4>
+        <p style="margin-bottom:8px">Mede a <strong>eficácia</strong> dos prompts via testes automatizados.</p>
+        <ul>
+          <li>Teste contra respostas esperadas</li>
+          <li>Comparar versões do prompt</li>
+          <li>Analisar erros sistematicamente</li>
+          <li>Métricas objetivas de qualidade</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>As 3 opções após escrever um prompt</h3>
+    <div class="opt opt-bad">
+      <div class="opt-label">❌ Opção 1 — Testar uma vez</div>
+      <p style="font-size:13px;color:var(--text2)">Testa o prompt uma única vez e decide se está bom. <strong>Alto risco</strong> de falhas em produção com entradas inesperadas dos usuários.</p>
+    </div>
+    <div class="opt opt-mid">
+      <div class="opt-label">⚠️ Opção 2 — Testar alguns casos</div>
+      <p style="font-size:13px;color:var(--text2)">Testa algumas vezes e ajusta para casos específicos. Melhor, mas usuários reais sempre encontram situações que você não previu.</p>
+    </div>
+    <div class="opt opt-good">
+      <div class="opt-label">✅ Opção 3 — Pipeline de avaliação</div>
+      <p style="font-size:13px;color:var(--text2)">Executa o prompt em um pipeline completo com métricas objetivas. Mais trabalho, mas muito mais <strong>confiança na confiabilidade</strong>.</p>
+    </div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que "testar alguns casos" (Opção 2) ainda é arriscado para produção?</div>
+    <div class="recall-hint">↓ tente lembrar antes de clicar</div>
+    <div class="recall-a">Porque você só cobre os casos que <em>imaginou</em>. Usuários reais sempre interagem de formas inesperadas, e sem um conjunto sistemático de testes você não tem métrica para comparar versões nem detectar regressões. Resolve o caso visto, não o caso futuro.</div>
+  </div>
+
+  <div class="card">
+    <h3>Por que a maioria cai nas armadilhas 1 e 2?</h3>
+    <p>É natural escrever um prompt para uma aplicação séria e não testá-lo suficientemente. Tendemos a subestimar a quantidade de casos extremos que usuários reais encontrarão.</p>
+    <div class="hl warn" style="margin-top:10px">
+      <p>Ao colocar um prompt em produção, os usuários interagirão com ele de formas que você jamais imaginou. O que parecia sólido em testes limitados pode falhar rapidamente com entradas do mundo real.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Benefícios da abordagem orientada a dados (Opção 3)</h3>
+    <ul>
+      <li>Identifica fragilidades <strong>antes</strong> que virem problemas de produção</li>
+      <li>Permite comparação objetiva entre versões de prompts</li>
+      <li>Permite iterar com confiança baseada em melhorias mensuráveis</li>
+      <li>Resulta em aplicações de IA mais confiáveis e robustas</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 2: PIPELINE 5 ETAPAS -->
+<div class="screen" id="s2">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — pipeline 5 etapas</div>
+    <ul>
+      <li>Etapas: <strong>Prompt → Dataset → Claude → Classificador → Iterar</strong></li>
+      <li>O classificador devolve uma <strong>nota objetiva (1–10)</strong> por resposta</li>
+      <li>A média do dataset vira a <strong>baseline</strong> para comparar versões</li>
+      <li>Mude o prompt e rode de novo — só vale se o número <em>melhorar</em></li>
+      <li>O ciclo é infinito: cada iteração busca subir a média</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>🔁 Pipeline de Avaliação — 5 Etapas</h2>
+    <p>Fluxo de trabalho sistemático para aprimorar prompts com métricas objetivas.</p>
+  </div>
+  <div class="card">
+    <div class="pipe-step">
+      <div class="pipe-line"><div class="pipe-dot" style="background:var(--purple)"></div><div class="pipe-connector"></div></div>
+      <div class="pipe-content">
+        <h3 style="color:var(--purple)">Etapa 1 — Elaborar o prompt inicial</h3>
+        <p>Escreva a versão inicial que será testada e melhorada.</p>
+        <pre>prompt = <span class="s">f"""
+Please answer the user's question:
+{question}
+"""</span></pre>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-line"><div class="pipe-dot" style="background:var(--blue)"></div><div class="pipe-connector"></div></div>
+      <div class="pipe-content">
+        <h3 style="color:var(--blue)">Etapa 2 — Criar dataset de avaliação</h3>
+        <p>Exemplos de entradas que representam o que o prompt encontrará em produção. Podem ser criados manualmente ou gerados pelo Claude.</p>
+        <div class="mini" style="margin-top:8px">
+          <p>Exemplo com 3 perguntas: <code>"Quanto é 2+2?"</code>, <code>"Como fazer mingau?"</code>, <code>"Distância até a Lua?"</code></p>
+          <p style="margin-top:4px;font-size:11px;color:var(--text3)">Em produção: dezenas, centenas ou milhares de registros.</p>
+        </div>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-line"><div class="pipe-dot" style="background:var(--accent)"></div><div class="pipe-connector"></div></div>
+      <div class="pipe-content">
+        <h3 style="color:var(--accent)">Etapa 3 — Passar pelo Claude</h3>
+        <p>Combinar cada entrada do dataset com o prompt e enviar ao Claude para obter respostas.</p>
+        <pre><span class="c"># Pergunta → prompt completo → Claude → resposta</span>
+<span class="s">"Quanto é 2+2?"</span> → <span class="s">"Please answer... What's 2+2?"</span> → <span class="s">"2+2=4"</span></pre>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-line"><div class="pipe-dot" style="background:var(--amber)"></div><div class="pipe-connector"></div></div>
+      <div class="pipe-content">
+        <h3 style="color:var(--amber)">Etapa 4 — Passar pelo classificador</h3>
+        <p>Um avaliador analisa a qualidade das respostas e atribui uma pontuação objetiva (1–10).</p>
+        <div class="mini" style="margin-top:8px">
+          <p>Exemplo de pontuações:</p>
+          <div style="margin-top:8px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>2+2 = 4</span><span style="color:var(--accent)">10/10 ✓</span></div>
+            <div class="score-bar"><div class="score-fill" style="width:100%;background:var(--accent)"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;margin-top:6px"><span>Como fazer mingau?</span><span style="color:var(--amber)">4/10</span></div>
+            <div class="score-bar"><div class="score-fill" style="width:40%;background:var(--amber)"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;margin-top:6px"><span>Distância até a Lua?</span><span style="color:var(--accent)">9/10</span></div>
+            <div class="score-bar"><div class="score-fill" style="width:90%;background:var(--accent)"></div></div>
+            <div style="margin-top:8px;font-size:12px;color:var(--accent);font-weight:500">Média: (10 + 4 + 9) ÷ 3 = <strong>7,66</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-line"><div class="pipe-dot" style="background:var(--green)"></div></div>
+      <div class="pipe-content">
+        <h3 style="color:var(--green)">Etapa 5 — Alterar o prompt e repetir</h3>
+        <p>Com a pontuação base, modifique o prompt e execute o processo novamente para medir a melhora.</p>
+        <pre>prompt = <span class="s">f"""
+Please answer the user's question:
+{question}
+Answer the question with ample detail   <span class="c"># ← instrução adicionada</span>
+"""</span>
+<span class="c"># Nova pontuação média: 8,7 — melhora confirmada!</span></pre>
+      </div>
+    </div>
+  </div>
+  <div class="hl">
+    <p>A grande vantagem: comparação <strong>numérica</strong> entre versões de prompts. Use a que pontua melhor. Continue iterando para encontrar abordagens ainda melhores.</p>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que a pontuação inicial (ex: 7,66) <em>em si</em> não é boa nem ruim?</div>
+    <div class="recall-hint">↓ tente justificar antes de clicar</div>
+    <div class="recall-a">Porque o número absoluto depende do dataset, do classificador e da escala. O que importa é se você consegue <strong>subir esse número</strong> ao iterar — a baseline existe só para medir progresso, não para julgar a qualidade absoluta.</div>
+  </div>
+</div>
+
+<!-- 3: DATASET -->
+<div class="screen" id="s3">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — dataset</div>
+    <ul>
+      <li>Dataset = entradas que <strong>imitam o que o prompt vai ver em produção</strong></li>
+      <li>Pode ser <strong>manual</strong> (controle) ou <strong>gerado pelo Claude</strong> (escala)</li>
+      <li>Para gerar, use modelo barato como <code>Haiku</code> + <strong>prefill + stop_sequence</strong></li>
+      <li>Inclua um campo <code>format</code> para rotear o validador certo</li>
+      <li><strong>Salve em arquivo</strong> — comparar versões exige os mesmos casos</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>🗂 Dataset de Avaliação</h2>
+    <p>Como gerar automaticamente casos de teste com o próprio Claude.</p>
+  </div>
+  <div class="card">
+    <h3>O que é um dataset de avaliação?</h3>
+    <p>Um conjunto de entradas que representa os tipos de perguntas/tarefas que o prompt encontrará em produção. Pode ser:</p>
+    <div class="g2" style="margin-top:10px">
+      <div class="mini"><h4>📝 Manual</h4><p>Você escreve os casos de teste um a um. Mais controle, mais trabalhoso.</p></div>
+      <div class="mini"><h4>🤖 Gerado pelo Claude</h4><p>Claude cria os casos automaticamente. Use modelos mais rápidos como <code>Haiku</code> para economizar.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Estrutura do dataset — array JSON</h3>
+    <pre>[
+  { <span class="s">"task"</span>: <span class="s">"Create a Python function to validate AWS IAM username"</span>, <span class="s">"format"</span>: <span class="s">"python"</span> },
+  { <span class="s">"task"</span>: <span class="s">"Write a JSON config for an S3 bucket with versioning"</span>, <span class="s">"format"</span>: <span class="s">"json"</span> },
+  { <span class="s">"task"</span>: <span class="s">"Regex to match AWS ARN format"</span>, <span class="s">"format"</span>: <span class="s">"regex"</span> }
+]</pre>
+    <p style="margin-top:6px">O campo <code>"format"</code> é essencial: diz ao avaliador de código qual validador de sintaxe usar.</p>
+  </div>
+  <div class="card">
+    <h3>Função para gerar dataset automaticamente</h3>
+    <pre><span class="k">def</span> <span class="n">generate_dataset</span>():
+    prompt = <span class="s">"""
+Generate an evaluation dataset for prompts that generate Python,
+JSON, or Regex for AWS-related tasks. Generate an array of JSON objects.
+
+Example output:
+```json
+[ { "task": "Description of task", "format": "python|json|regex" }, ... ]
+```
+* Focus on tasks solvable by a single function, object, or regex
+* Keep tasks short and focused. Generate 3 objects.
+"""</span>
+    messages = []
+    add_user_message(messages, prompt)
+    add_assistant_message(messages, <span class="s">"```json"</span>)  <span class="c"># ← prefill</span>
+    text = chat(messages, stop_sequences=[<span class="s">"```"</span>])  <span class="c"># ← stop sequence</span>
+    <span class="k">return</span> json.loads(text)</pre>
+    <div class="hl" style="margin-top:8px"><p>Usa a técnica de prefill + stop_sequence para extrair JSON limpo.</p></div>
+  </div>
+  <div class="card">
+    <h3>Salvar dataset para reutilizar</h3>
+    <pre><span class="k">with</span> open(<span class="s">'dataset.json'</span>, <span class="s">'w'</span>) <span class="k">as</span> f:
+    json.dump(dataset, f, indent=<span class="n">2</span>)
+
+<span class="c"># Para carregar depois:</span>
+<span class="k">with</span> open(<span class="s">'dataset.json'</span>) <span class="k">as</span> f:
+    dataset = json.load(f)</pre>
+    <p style="margin-top:6px">Salvar o dataset garante que você teste sempre com os <strong>mesmos casos</strong> ao comparar versões de prompts.</p>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que é crítico <em>salvar</em> o dataset em arquivo em vez de gerá-lo a cada execução?</div>
+    <div class="recall-hint">↓ tente lembrar antes de clicar</div>
+    <div class="recall-a">Porque comparar a versão A do prompt contra a versão B só faz sentido se ambas forem testadas <strong>nos mesmos casos</strong>. Se você gera um dataset novo a cada vez, a diferença de score pode vir do dataset, não do prompt — você perde a controle de variável.</div>
+  </div>
+</div>
+
+<!-- 4: CLASSIFICADORES -->
+<div class="screen" id="s4">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — classificadores</div>
+    <ul>
+      <li>3 tipos: <strong>código</strong> (rápido), <strong>modelo</strong> (flexível), <strong>humano</strong> (lento mas profundo)</li>
+      <li>Avaliador de código: ótimo pra <strong>sintaxe, comprimento, palavras-chave</strong></li>
+      <li>Avaliador de modelo: ideal pra <strong>qualidade, completude, tom</strong></li>
+      <li>Sempre peça <strong>strengths + weaknesses + reasoning</strong> antes do score — sem isso, modelos dão 6 pra tudo</li>
+      <li>O score final pode combinar várias fontes (ex: modelo + sintaxe)</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>🤖 Tipos de Classificadores</h2>
+    <p>Um avaliador recebe a saída do modelo e retorna uma pontuação objetiva (geralmente 1–10).</p>
+  </div>
+  <div class="card">
+    <h3>3 abordagens principais</h3>
+    <div class="clf">
+      <div class="clf-header"><div class="clf-icon" style="background:rgba(91,163,245,0.15)">💻</div><h4 style="color:var(--blue)">Avaliador de Código</h4></div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:8px">Verificações programáticas com lógica customizada. Rápido e determinístico.</p>
+      <div class="g2">
+        <div><p style="font-size:12px;color:var(--text3);margin-bottom:3px">Usos comuns:</p><ul style="font-size:12px"><li>Verificar comprimento da saída</li><li>Verificar palavras presentes/ausentes</li><li>Validar sintaxe (JSON, Python, Regex)</li><li>Scores de legibilidade</li></ul></div>
+        <div><p style="font-size:12px;color:var(--text3);margin-bottom:3px">Requisito:</p><p style="font-size:12px">Deve retornar um número utilizável (1–10).</p></div>
+      </div>
+    </div>
+    <div class="clf">
+      <div class="clf-header"><div class="clf-icon" style="background:rgba(155,124,248,0.15)">🧠</div><h4 style="color:var(--purple)">Avaliador de Modelo</h4></div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:8px">Usa outra chamada de API para avaliar a qualidade. Flexível para aspectos subjetivos.</p>
+      <div class="g2">
+        <div><p style="font-size:12px;color:var(--text3);margin-bottom:3px">Ideal para avaliar:</p><ul style="font-size:12px"><li>Qualidade da resposta</li><li>Segue as instruções?</li><li>Completude e utilidade</li><li>Segurança do conteúdo</li></ul></div>
+        <div><p style="font-size:12px;color:var(--text3);margin-bottom:3px">Dica:</p><p style="font-size:12px">Sempre peça <strong>strengths</strong>, <strong>weaknesses</strong> e <strong>reasoning</strong> além do score. Sem contexto, modelos tendem a dar 6 para tudo.</p></div>
+      </div>
+    </div>
+    <div class="clf">
+      <div class="clf-header"><div class="clf-icon" style="background:rgba(240,180,41,0.15)">👤</div><h4 style="color:var(--amber)">Avaliador Humano</h4></div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:8px">Maior flexibilidade, porém demorado e tedioso. Ideal para avaliações qualitativas profundas.</p>
+      <ul style="font-size:12px"><li>Qualidade geral da resposta</li><li>Abrangência e profundidade</li><li>Concisão e relevância</li></ul>
+    </div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que pedir <em>strengths</em>, <em>weaknesses</em> e <em>reasoning</em> antes do <em>score</em> melhora a avaliação por modelo?</div>
+    <div class="recall-hint">↓ tente justificar antes de clicar</div>
+    <div class="recall-a">Sem contexto, o modelo tende a dar um score "seguro" no meio (~6) pra quase tudo. Forçar strengths/weaknesses/reasoning <strong>antes</strong> do número faz o modelo raciocinar de verdade — o score vira consequência da análise, não um chute. É <em>chain-of-thought</em> aplicado à avaliação.</div>
+  </div>
+  <div class="card">
+    <h3>Implementando o avaliador de modelo</h3>
+    <pre><span class="k">def</span> <span class="n">grade_by_model</span>(test_case, output):
+    eval_prompt = <span class="s">f"""
+    You are an expert code reviewer. Evaluate this AI-generated solution.
+    Task: {test_case['task']}
+    Solution: {output}
+
+    Return a JSON with:
+    - "strengths": array of 1-3 key strengths
+    - "weaknesses": array of 1-3 areas for improvement
+    - "reasoning": concise explanation
+    - "score": number between 1-10
+    """</span>
+    messages = []
+    add_user_message(messages, eval_prompt)
+    add_assistant_message(messages, <span class="s">"```json"</span>)  <span class="c"># ← força JSON limpo</span>
+    eval_text = chat(messages, stop_sequences=[<span class="s">"```"</span>])
+    <span class="k">return</span> json.loads(eval_text)</pre>
+  </div>
+  <div class="card">
+    <h3>Calculando score médio de todo o dataset</h3>
+    <pre><span class="k">from</span> statistics <span class="k">import</span> mean
+
+<span class="k">def</span> <span class="n">run_eval</span>(dataset):
+    results = []
+    <span class="k">for</span> test_case <span class="k">in</span> dataset:
+        result = run_test_case(test_case)  <span class="c"># roda prompt + avaliador</span>
+        results.append(result)
+    
+    average_score = mean([r[<span class="s">"score"</span>] <span class="k">for</span> r <span class="k">in</span> results])
+    print(<span class="s">f"Score médio: {average_score}"</span>)
+    <span class="k">return</span> results</pre>
+  </div>
+</div>
+
+<!-- 5: AVALIAÇÃO DE CÓDIGO -->
+<div class="screen" id="s5">
+  <div class="tldr">
+    <div class="tldr-label">Pra fixar — avaliação de código</div>
+    <ul>
+      <li>Verifica <strong>formato + sintaxe</strong> programaticamente (rápido e determinístico)</li>
+      <li>Padrão binário: <strong>10 se parseia, 0 se lança exceção</strong></li>
+      <li>Use <code>json.loads</code>, <code>ast.parse</code>, <code>re.compile</code> em <code>try/except</code></li>
+      <li>Roteador escolhe o validador via campo <code>format</code> do dataset</li>
+      <li>Score final: <strong>(model_score + syntax_score) / 2</strong> (pesos ajustáveis)</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>✅ Avaliação Baseada em Código</h2>
+    <p>Valida sintaxe e formato das saídas geradas pela IA programaticamente.</p>
+  </div>
+  <div class="card">
+    <h3>O que o avaliador de código verifica</h3>
+    <div class="g3">
+      <div class="mini"><h4 style="color:var(--blue)">Formato</h4><p>A resposta retornou apenas código (Python, JSON ou Regex) sem explicações extras?</p></div>
+      <div class="mini"><h4 style="color:var(--accent)">Sintaxe válida</h4><p>O código gerado pode ser parseado corretamente na linguagem pretendida?</p></div>
+      <div class="mini"><h4 style="color:var(--purple)">Tarefa seguida</h4><p>A resposta aborda o que foi pedido? (avaliado pelo classificador de modelo)</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>3 funções de validação de sintaxe</h3>
+    <pre><span class="k">def</span> <span class="n">validate_json</span>(text):
+    <span class="k">try</span>:
+        json.loads(text.strip())
+        <span class="k">return</span> <span class="n">10</span>         <span class="c"># ✓ JSON válido</span>
+    <span class="k">except</span> json.JSONDecodeError:
+        <span class="k">return</span> <span class="n">0</span>          <span class="c"># ✗ JSON inválido</span>
+
+<span class="k">def</span> <span class="n">validate_python</span>(text):
+    <span class="k">try</span>:
+        ast.parse(text.strip())
+        <span class="k">return</span> <span class="n">10</span>         <span class="c"># ✓ Python válido</span>
+    <span class="k">except</span> SyntaxError:
+        <span class="k">return</span> <span class="n">0</span>          <span class="c"># ✗ Python inválido</span>
+
+<span class="k">def</span> <span class="n">validate_regex</span>(text):
+    <span class="k">try</span>:
+        re.compile(text.strip())
+        <span class="k">return</span> <span class="n">10</span>         <span class="c"># ✓ Regex válido</span>
+    <span class="k">except</span> re.error:
+        <span class="k">return</span> <span class="n">0</span>          <span class="c"># ✗ Regex inválido</span></pre>
+    <div class="hl" style="margin-top:8px"><p>Padrão binário: 10 se o parse funciona, 0 se lança exceção. Simples e objetivo.</p></div>
+  </div>
+
+  <div class="recall" onclick="this.classList.toggle('open')">
+    <div class="recall-head"><div class="recall-icon">?</div><div class="recall-label">Recall ativo</div></div>
+    <div class="recall-q">Por que o validador de sintaxe usa apenas <strong>0 ou 10</strong> (binário) em vez de uma escala 1–10 contínua?</div>
+    <div class="recall-hint">↓ tente justificar antes de clicar</div>
+    <div class="recall-a">Porque sintaxe é uma propriedade <strong>binária</strong>: o código ou parseia ou não parseia. Não existe "JSON 70% válido". Tentar inventar uma escala intermediária introduziria subjetividade onde o ponto forte do avaliador de código é justamente ser <em>determinístico</em>. A nuance fica para o avaliador de modelo.</div>
+  </div>
+
+  <div class="card">
+    <h3>Roteador de validação</h3>
+    <pre><span class="k">def</span> <span class="n">grade_syntax</span>(output, test_case):
+    fmt = test_case.get(<span class="s">"format"</span>, <span class="s">""</span>)
+    <span class="k">if</span> fmt == <span class="s">"json"</span>:
+        <span class="k">return</span> validate_json(output)
+    <span class="k">elif</span> fmt == <span class="s">"python"</span>:
+        <span class="k">return</span> validate_python(output)
+    <span class="k">elif</span> fmt == <span class="s">"regex"</span>:
+        <span class="k">return</span> validate_regex(output)
+    <span class="k">return</span> <span class="n">5</span>  <span class="c"># formato desconhecido → neutro</span></pre>
+  </div>
+  <div class="card">
+    <h3>Combinando score do modelo + score de sintaxe</h3>
+    <pre>model_grade = grade_by_model(test_case, output)
+model_score = model_grade[<span class="s">"score"</span>]      <span class="c"># qualidade do conteúdo</span>
+syntax_score = grade_syntax(output, test_case)  <span class="c"># correção técnica</span>
+
+score = (model_score + syntax_score) / <span class="n">2</span>    <span class="c"># peso igual</span></pre>
+    <div class="hl purple" style="margin-top:10px">
+      <p>Você pode ajustar os pesos conforme o que for mais importante para o seu caso de uso. Ex: <code>score = model_score * 0.7 + syntax_score * 0.3</code></p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Melhorando o prompt para formato limpo</h3>
+    <pre><span class="c"># Adicionar ao system prompt:</span>
+<span class="s">"* Respond only with Python, JSON, or a plain Regex"</span>
+<span class="s">"* Do not add any comments, commentary or explanation"</span>
+
+<span class="c"># Usar prefill para forçar apenas código:</span>
+add_assistant_message(messages, <span class="s">"```code"</span>)</pre>
+    <p style="margin-top:8px">O prefill <code>"```code"</code> faz Claude começar gerando código sem precisar decidir o tipo antecipadamente.</p>
+  </div>
+</div>
+
+<!-- 6: QUIZ -->
+<div class="screen" id="s6">
+  <div class="card">
+    <h2>🎮 Quiz Interativo</h2>
+    <p>Responda as perguntas para testar o que você aprendeu sobre avaliação de prompts. Errar é parte de fixar.</p>
+  </div>
+  <div class="quiz-progress">
+    <div class="qp-text">Pergunta <span id="qNow">1</span> / <span id="qTotal">10</span></div>
+    <div class="qp-bar"><div class="qp-fill" id="qFill"></div></div>
+    <div class="qp-text">Acertos: <span class="qp-score" id="qScore">0</span></div>
+  </div>
+  <div id="quizArea"></div>
+</div>
+
+<!-- 7: FLASHCARDS -->
+<div class="screen" id="s7">
+  <div class="card">
+    <h2>🃏 Flashcards de Revisão</h2>
+    <p>Clique em cada pergunta para revelar a resposta. Use depois do Quiz para reforçar.</p>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="nav-btn" onclick="expandAll(true)">Revelar todas</button>
+      <button class="nav-btn" onclick="expandAll(false)">Ocultar todas</button>
+    </div>
+  </div>
+  <div id="flashcards"></div>
+</div>
+
+<script>
+const allScreens = document.querySelectorAll('.screen');
+const allLinks = document.querySelectorAll('.nav a');
+
+function show(i, el) {
+  allScreens.forEach(s => s.classList.remove('on'));
+  allLinks.forEach(a => a.classList.remove('active'));
+  document.getElementById('s'+i).classList.add('on');
+  if(el) el.classList.add('active');
+  else allLinks[i].classList.add('active');
+  window.scrollTo(0,0);
+}
+function showN(i){ show(i); }
+allLinks.forEach((a,i) => { a.addEventListener('click', e => { e.preventDefault(); show(i,a); }); });
+function applyHash(){var m=location.hash.match(/^#s(\d+)$/);if(m)show(parseInt(m[1]));}
+window.addEventListener('hashchange',applyHash);applyHash();
+
+const cards = [
+  ["Qual a diferença entre engenharia e avaliação de prompts?", "Engenharia de prompts = técnicas para criar prompts melhores (few-shot, XML, formatação). Avaliação de prompts = medir a eficácia por testes automatizados com métricas objetivas."],
+  ["Quais são as 3 opções após escrever um prompt? Qual é a melhor?", "Opção 1: testar uma vez (alto risco). Opção 2: testar alguns casos (melhor, mas insuficiente). Opção 3: pipeline de avaliação completo (mais trabalho, muito mais confiável). A melhor é a Opção 3."],
+  ["Por que todos caem nas armadilhas das opções 1 e 2?", "É natural subestimar a quantidade de casos extremos que usuários reais encontrarão. O que parece sólido em testes limitados pode falhar rapidamente com entradas do mundo real."],
+  ["Quais são as 5 etapas do pipeline de avaliação?", "1) Elaborar o prompt, 2) Criar dataset de avaliação, 3) Passar pelo Claude, 4) Passar pelo classificador (pontuação), 5) Alterar o prompt e repetir."],
+  ["O que é um dataset de avaliação?", "Um conjunto de entradas que representa os tipos de perguntas/tarefas que o prompt encontrará em produção. Pode ser criado manualmente ou gerado automaticamente pelo Claude (usando modelos mais rápidos como Haiku)."],
+  ["Quais são os 3 tipos de classificadores?", "1) Avaliador de código — verificações programáticas (sintaxe, formato). 2) Avaliador de modelo — outra chamada de API para aspectos qualitativos. 3) Avaliador humano — revisão manual, mais flexível mas demorado."],
+  ["Por que pedir strengths, weaknesses e reasoning ao avaliador de modelo?", "Sem contexto, modelos tendem a dar scores mediocres em torno de 6 para tudo. Forçar a justificativa melhora a precisão e consistência da pontuação."],
+  ["Para que serve o campo 'format' no dataset?", "Indica ao avaliador de código qual função de validação usar: validate_json, validate_python ou validate_regex."],
+  ["O que as funções validate_json/python/regex retornam?", "Retornam 10 se o parse do código for bem-sucedido (sintaxe válida), ou 0 se lançar uma exceção (sintaxe inválida). Sistema binário simples."],
+  ["Como combinar o score do modelo com o score de sintaxe?", "score = (model_score + syntax_score) / 2. Os pesos iguais podem ser ajustados conforme a importância de cada aspecto para o seu caso de uso."],
+  ["Como forçar Claude a retornar apenas código sem explicações?", "Usar prefill (add_assistant_message com '```code') + stop_sequences=['```'], e adicionar ao prompt: 'Respond only with Python, JSON, or Regex. Do not add any commentary.'"],
+  ["Por que a pontuação inicial em si não é boa nem ruim?", "O que importa não é o valor absoluto, mas se você consegue melhorá-lo refinando os prompts. A pontuação inicial serve de baseline para medir o progresso de forma quantitativa."],
+  ["Qual modelo usar para gerar o dataset de avaliação automaticamente?", "Haiku (modelo mais rápido e barato) em vez do modelo completo. Geração de dados de teste não requer o modelo mais poderoso."],
+  ["Como salvar e reutilizar o dataset gerado?", "Salvar com json.dump(dataset, f, indent=2) em um arquivo dataset.json. Isso garante testar sempre com os mesmos casos ao comparar versões de prompts."],
+];
+
+const fc = document.getElementById('flashcards');
+cards.forEach(([q,a],i) => {
+  const d = document.createElement('div');
+  d.className = 'fc';
+  d.innerHTML = `<div class="fq">${q}</div><div class="fh">↓ clique para ver a resposta</div><div class="fa" id="fa${i}">${a}</div>`;
+  d.onclick = () => {
+    const ans = document.getElementById('fa'+i);
+    ans.classList.toggle('open');
+    d.classList.toggle('open');
+    d.querySelector('.fh').style.display = ans.classList.contains('open') ? 'none' : 'block';
+  };
+  fc.appendChild(d);
+});
+
+function expandAll(open) {
+  document.querySelectorAll('.fa').forEach(a => { open ? a.classList.add('open') : a.classList.remove('open'); });
+  document.querySelectorAll('.fc').forEach(c => { open ? c.classList.add('open') : c.classList.remove('open'); });
+  document.querySelectorAll('.fh').forEach(h => { h.style.display = open ? 'none' : 'block'; });
+}
+
+/* QUIZ */
+const quizQuestions=[
+  {
+    q:"Qual é a principal diferença entre engenharia e avaliação de prompts?",
+    opts:[
+      "Engenharia usa Claude; avaliação usa outro modelo",
+      "Engenharia cria prompts melhores; avaliação mede a eficácia deles com métricas",
+      "Engenharia é manual; avaliação é sempre automatizada",
+      "Não há diferença prática — são sinônimos"
+    ],
+    correct:1,
+    why:"Engenharia é o conjunto de técnicas para criar (few-shot, XML, formatação). Avaliação é o processo de medir objetivamente se o prompt funciona, normalmente com testes automatizados."
+  },
+  {
+    q:"Por que escolher a 'Opção 3' (pipeline completo) em vez de só testar alguns casos?",
+    opts:[
+      "Porque é mais barato em tokens",
+      "Porque dá comparação numérica entre versões e revela falhas antes da produção",
+      "Porque o Claude exige isso para responder",
+      "Porque elimina a necessidade de prompts bem escritos"
+    ],
+    correct:1,
+    why:"O pipeline gera métricas objetivas que permitem comparar versões, detectar regressões e iterar com confiança — coisa que testes pontuais não conseguem entregar."
+  },
+  {
+    q:"Qual é a ordem correta das 5 etapas do pipeline de avaliação?",
+    opts:[
+      "Dataset → Prompt → Claude → Classificador → Iterar",
+      "Prompt → Claude → Classificador → Dataset → Iterar",
+      "Prompt → Dataset → Claude → Classificador → Iterar",
+      "Classificador → Prompt → Dataset → Claude → Iterar"
+    ],
+    correct:2,
+    why:"A sequência correta começa pelo prompt, depois cria o dataset de teste, passa cada caso pelo Claude, classifica as respostas e itera o prompt com base nas notas."
+  },
+  {
+    q:"Por que usar Haiku para gerar o dataset de avaliação automaticamente?",
+    opts:[
+      "Porque Haiku é o único modelo capaz de gerar JSON",
+      "Porque gerar dados de teste não exige o modelo mais poderoso — economia de custo e tempo",
+      "Porque Haiku produz datasets mais variados que Sonnet/Opus",
+      "Porque Haiku ignora prompts ambíguos"
+    ],
+    correct:1,
+    why:"Geração de casos de teste é tarefa simples e em volume. Usar o modelo mais rápido e barato (Haiku) economiza créditos sem perder qualidade — guarde o modelo grande para o prompt sob avaliação."
+  },
+  {
+    q:"Para que serve o campo <code>format</code> dentro de cada item do dataset?",
+    opts:[
+      "Para informar ao Claude qual idioma usar na resposta",
+      "Para o roteador escolher qual função de validação de sintaxe rodar (json, python, regex)",
+      "Para definir o tamanho máximo da resposta",
+      "Para controlar a temperatura da chamada"
+    ],
+    correct:1,
+    why:"O campo format diz ao avaliador de código qual validador chamar — validate_json, validate_python ou validate_regex. Sem ele, o roteador retorna um score neutro (5)."
+  },
+  {
+    q:"Qual a desvantagem central do avaliador humano?",
+    opts:[
+      "Ele não consegue avaliar qualidade subjetiva",
+      "É demorado, tedioso e não escala",
+      "Não funciona com saídas em JSON",
+      "Sempre dá nota 6 para tudo"
+    ],
+    correct:1,
+    why:"Humanos são ótimos para avaliação qualitativa profunda, mas o tempo e o tédio limitam o tamanho do dataset. Por isso costuma-se reservá-lo para amostras pequenas e críticas."
+  },
+  {
+    q:"Sem pedir strengths/weaknesses/reasoning, o que normalmente acontece com o avaliador de modelo?",
+    opts:[
+      "Ele recusa responder",
+      "Ele tende a dar score medíocre (~6) para quase tudo",
+      "Ele sempre dá 10",
+      "Ele inverte a escala"
+    ],
+    correct:1,
+    why:"Sem ser obrigado a justificar, o modelo escolhe um número 'seguro' no meio da escala. Forçar análise textual antes do número é chain-of-thought aplicado à avaliação — melhora drasticamente a precisão."
+  },
+  {
+    q:"O que retornam as funções <code>validate_json</code>, <code>validate_python</code> e <code>validate_regex</code>?",
+    opts:[
+      "Um número de 1 a 10 conforme a qualidade do código",
+      "True ou False",
+      "10 se o parse funciona, 0 se lança exceção (binário)",
+      "Uma string com a explicação do erro"
+    ],
+    correct:2,
+    why:"Sintaxe é binária: parseia ou não parseia. As três funções usam try/except e devolvem 10 no sucesso, 0 na falha. Simples, rápido e determinístico."
+  },
+  {
+    q:"Como combinar o score do modelo (qualidade) com o score de sintaxe (correção técnica)?",
+    opts:[
+      "Sempre usar apenas o score do modelo",
+      "Multiplicar: model_score × syntax_score",
+      "Média dos dois (peso igual) — ou pesos ajustáveis conforme o caso",
+      "Somar e dividir por 10"
+    ],
+    correct:2,
+    why:"O padrão é (model_score + syntax_score) / 2, mas você pode ajustar pesos: ex. score = model * 0.7 + syntax * 0.3 se a qualidade importa mais que a correção bruta."
+  },
+  {
+    q:"Por que usar prefill com <code>\"```code\"</code> e stop_sequence com <code>\"```\"</code>?",
+    opts:[
+      "Para o modelo responder mais rápido",
+      "Para forçar saída apenas com o código (sem comentários extras), facilitando o parse",
+      "Porque é obrigatório no SDK do Anthropic",
+      "Para ativar o avaliador automático"
+    ],
+    correct:1,
+    why:"O prefill obriga Claude a começar gerando código; o stop_sequence corta no fechamento do bloco. Resultado: saída limpa, sem prefácios nem explicações, pronta para validate_python/json/regex."
+  },
+  {
+    q:"Por que rodar o pipeline sempre com o <em>mesmo</em> dataset salvo em arquivo?",
+    opts:[
+      "Para economizar tokens da API",
+      "Porque o Claude memoriza os casos",
+      "Porque comparar versões só faz sentido se o conjunto de testes for idêntico (controle de variável)",
+      "Porque datasets gerados na hora são sempre piores"
+    ],
+    correct:2,
+    why:"Se o dataset muda entre execuções, a diferença de score pode vir do dataset, não do prompt. Salvar e reutilizar garante que a única variável é o prompt — base de qualquer comparação justa."
+  },
+  {
+    q:"O que a média de score do dataset (ex: 7,66) representa?",
+    opts:[
+      "Uma nota absoluta sobre qualidade do prompt",
+      "Uma baseline arbitrária — só vale comparada com versões posteriores",
+      "A nota máxima possível para esse prompt",
+      "A probabilidade do prompt funcionar em produção"
+    ],
+    correct:1,
+    why:"O número absoluto depende de dataset e classificador. O valor real está em medir se a próxima iteração do prompt sobe esse número. Baseline existe pra mostrar progresso, não pra julgar qualidade absoluta."
+  },
+  {
+    q:"Por que é considerado má prática usar o <em>mesmo</em> modelo (ex.: Sonnet) tanto para responder ao prompt quanto para avaliar a resposta?",
+    opts:[
+      "Porque o SDK da Anthropic bloqueia chamadas duplicadas do mesmo modelo",
+      "Porque dobra o custo de tokens sem benefício mensurável",
+      "Porque introduz viés: o modelo tende a aprovar respostas com o estilo que ele mesmo produz",
+      "Porque o modelo se recusa a julgar saídas próprias"
+    ],
+    correct:2,
+    why:"Quando avaliador e gerador são o mesmo modelo, há viés de auto-preferência — ele reconhece e premia padrões próprios. O ideal é variar: usar Sonnet/Opus para gerar e outro modelo (ou rubrica externa) para avaliar."
+  },
+  {
+    q:"Ao escrever a rubrica que o avaliador-modelo vai seguir, qual é a prática que mais melhora a consistência das notas?",
+    opts:[
+      "Pedir apenas a nota final, sem justificativa, para o modelo não 'pensar demais'",
+      "Definir critérios explícitos (ex.: completude, clareza, formato) e exigir uma análise textual antes do número",
+      "Usar uma escala contínua de 0,0 a 100,0 com casas decimais",
+      "Trocar o critério de avaliação a cada execução para evitar overfitting"
+    ],
+    correct:1,
+    why:"Critérios explícitos + raciocínio antes do score (chain-of-thought) reduzem ambiguidade e ancoram o avaliador, evitando o tradicional 'tudo 6'. Escalas exageradamente granulares pioram consistência; trocar critérios destrói a comparabilidade entre versões."
+  },
+  {
+    q:"Você rodou o pipeline duas vezes no mesmo prompt e dataset e obteve médias 7,4 e 7,8. Qual interpretação é mais responsável?",
+    opts:[
+      "O prompt melhorou 0,4 ponto entre as execuções",
+      "Pode ser variabilidade natural (temperatura, amostragem do avaliador-modelo) — sem repetições é cedo para concluir mudança real",
+      "O dataset corrompeu na segunda rodada",
+      "O Claude está aprendendo com as execuções anteriores"
+    ],
+    correct:1,
+    why:"Avaliações com modelo envolvem aleatoriedade. Uma variação pequena entre rodadas costuma ser ruído, não sinal. Antes de declarar melhoria, rode múltiplas vezes (ou baixe a temperatura do avaliador) para separar sinal de ruído. Claude não 'aprende' entre chamadas isoladas da API."
+  }
+];
+
+function shuffleArr(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function buildActiveQ(){
+  return shuffleArr(quizQuestions).map(q=>{
+    const indexed=q.opts.map((opt,i)=>({opt,isCorrect:i===q.correct}));
+    const shuffled=shuffleArr(indexed);
+    return {q:q.q,opts:shuffled.map(x=>x.opt),correct:shuffled.findIndex(x=>x.isCorrect),why:q.why};
+  });
+}
+let activeQ=buildActiveQ();
+let qIdx=0,qScore=0;
+const quizArea=document.getElementById('quizArea');
+document.getElementById('qTotal').textContent=activeQ.length;
+
+function renderQuiz(){
+  if(qIdx>=activeQ.length){renderResult();return;}
+  const q=activeQ[qIdx];
+  document.getElementById('qNow').textContent=qIdx+1;
+  document.getElementById('qFill').style.width=((qIdx)/activeQ.length*100)+'%';
+  const letters=['A','B','C','D'];
+  quizArea.innerHTML=`
+    <div class="quiz-card">
+      <div class="quiz-num">Pergunta ${qIdx+1}</div>
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-opts">
+        ${q.opts.map((o,i)=>`<button class="quiz-opt" data-i="${i}"><span class="quiz-opt-letter">${letters[i]}</span><span>${o}</span></button>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="qFeedback"></div>
+      <div class="quiz-actions">
+        <div></div>
+        <button class="quiz-next" id="qNext" disabled>${qIdx===activeQ.length-1?'Ver resultado':'Próxima →'}</button>
+      </div>
+    </div>
+  `;
+  const opts=quizArea.querySelectorAll('.quiz-opt');
+  const feedback=document.getElementById('qFeedback');
+  const nextBtn=document.getElementById('qNext');
+  opts.forEach(opt=>{
+    opt.addEventListener('click',()=>{
+      const chosen=parseInt(opt.dataset.i);
+      const correct=q.correct;
+      opts.forEach(o=>o.classList.add('disabled'));
+      opts[correct].classList.add('correct');
+      if(chosen===correct){
+        qScore++;
+        feedback.className='quiz-feedback show ok';
+        feedback.innerHTML='<strong>✓ Certo!</strong> '+q.why;
+      }else{
+        opt.classList.add('wrong');
+        feedback.className='quiz-feedback show no';
+        feedback.innerHTML='<strong>✗ Quase.</strong> A correta é <strong>'+letters[correct]+'</strong>. '+q.why;
+      }
+      document.getElementById('qScore').textContent=qScore;
+      nextBtn.disabled=false;
+    });
+  });
+  nextBtn.addEventListener('click',()=>{qIdx++;renderQuiz();});
+}
+
+function renderResult(){
+  document.getElementById('qFill').style.width='100%';
+  const pct=Math.round(qScore/activeQ.length*100);
+  let msg;
+  if(pct===100)msg='🏆 Impecável! Conteúdo dominado.';
+  else if(pct>=80)msg='🔥 Muito bem! Você fixou o essencial.';
+  else if(pct>=60)msg='👍 Bom! Vale revisar os pontos que escapou.';
+  else if(pct>=40)msg='📚 Mediano — recomendo reler antes de tentar de novo.';
+  else msg='🌱 Vamos com calma — releia o material e volte aqui.';
+  quizArea.innerHTML=`
+    <div class="quiz-card quiz-result">
+      <div class="quiz-result-score">${qScore}/${activeQ.length}</div>
+      <div class="quiz-result-label">${pct}% de acertos</div>
+      <div class="quiz-result-msg">${msg}</div>
+      <button class="quiz-next" onclick="restartQuiz()">↻ Tentar novamente</button>
+    </div>
+  `;
+}
+
+function restartQuiz(){qIdx=0;qScore=0;activeQ=buildActiveQ();document.getElementById('qScore').textContent='0';renderQuiz();}
+
+renderQuiz();
+</script>
+</body>
+</html>
